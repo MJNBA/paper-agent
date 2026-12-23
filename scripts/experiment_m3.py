@@ -92,7 +92,7 @@ def m3_arm(ts_dir: Path, papers):
     t0 = time.perf_counter()
     res = run_survey(
         QUERY, out_root=ts_dir / "m3", limits=load_limits(),
-        llm_config=load_llm_config(), db_path=ROOT / ".cache" / "evidence_m3.sqlite",
+        llm_config=load_llm_config(), db_path=ts_dir / "evidence_m3.sqlite",
         papers_override=papers, top_k=len(papers),
     )
     latency = time.perf_counter() - t0
