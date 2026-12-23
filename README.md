@@ -15,7 +15,7 @@
 |:---|:---|:---|:---|:---|
 | M0 | 脚手架、核心文档、最小 CLI | `chore/scaffold` | v0.0.1 | ✅ |
 | M1 | arXiv 检索 + 5 篇带链接短综述（单 agent） | `feat/m1-search-review` | v0.1.0 | ✅ |
-| M2 | PDF 解析 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | 计划中 |
+| M2 | PDF 解析 + 混合证据链 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | ✅ |
 | M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | 计划中 |
 | M4 | ≥20 条 eval case + CI | `feat/m4-eval-trace` | v0.4.0 | 计划中 |
 | M5 | 可复现 README + 失败复盘 + 交付 | `chore/m5-docs-resume` | v1.0.0 | 计划中 |
@@ -28,7 +28,7 @@
 git clone https://github.com/MJNBA/paper-agent.git
 cd paper-agent
 uv sync                        # 创建虚拟环境并按 uv.lock 安装锁定版本
-uv run paper-agent --version   # 输出: paper-agent 0.1.0
+uv run paper-agent --version   # 输出: paper-agent 0.2.0
 uv run pytest                  # 运行测试
 ```
 
@@ -39,17 +39,21 @@ pip install -e .
 paper-agent --version
 ```
 
-配置密钥（可选；M1 无需任何密钥，LLM 增强与 LangSmith 追踪自后续里程碑起按需配置；密钥永不进仓库）：
+配置密钥（可选；M1 检索与 `read --no-llm` 纯规则精读无需任何密钥；M2 混合抽取的 LLM 路默认走 DeepSeek，无 Key 自动降级纯规则；密钥永不进仓库）：
 
 ```bash
 cp .env.example .env   # Windows: Copy-Item .env.example .env
-# 在 .env 中填入你自己的键值
+# 在 .env 中填入你自己的键值，例如：
+#   LLM_PROVIDER=deepseek
+#   DEEPSEEK_API_KEY=sk-...
+#   PAPER_AGENT_MODEL=deepseek-flash   # 缺省即 deepseek-flash
+# 兼容任意 OpenAI 接口：LLM_PROVIDER=openai + OPENAI_API_KEY + OPENAI_BASE_URL + PAPER_AGENT_MODEL
 ```
 
 ## 最小示例
 
 ```bash
-paper-agent --version   # paper-agent 0.1.0
+paper-agent --version   # paper-agent 0.2.0
 paper-agent info        # 打印版本与全部运行上限/预算
 
 # M1：arXiv 检索（默认 5 篇，相关性排序、按 paper_id 去重，遵守官方 3 秒请求间隔）
@@ -59,9 +63,18 @@ paper-agent search "graph rag" --top-k 5 --json
 # M1：单 agent 短综述（每条结论附论文链接）
 paper-agent review "graph retrieval augmented generation"
 # 产出 outputs/paper-agent/<run-id>/：review.md / papers.jsonl / trace.jsonl（已被 .gitignore 忽略）
+
+# M2：单篇精读证据链（arXiv id 或公开 PDF URL）
+paper-agent read 2502.01113
+paper-agent read 2502.01113 --no-llm     # 纯规则基线模式，无需密钥
+# 流水线：download_pdf → parse_pdf → 混合抽取(规则打底+LLM补盲) → 机械校验门 → SQLite+JSONL
+# 产出 outputs/paper-agent/<run-id>/：evidence.jsonl / rejected.jsonl / trace.jsonl
+# PDF 只缓存于 .cache/pdfs/<sha256>.pdf（gitignored），仓库只留 URL/hash/短 quote
 ```
 
 M1 综述为**抽取式**：结论取自论文摘要原句并附链接，零编造、可复现、无需 LLM 密钥；全文证据链自 M2 起提供。检索失败（空结果/限流/超时等）返回结构化错误并在综述中诚实说明，不编造论文。
+
+M2 精读为**规则+LLM 混合抽取**：规则先行，LLM（默认 DeepSeek `deepseek-flash`，temperature=0）只补规则盲区；所有候选必须通过统一机械校验门（quote 必须是所标页解析文本的规范化子串、长度/章节/置信度/去重六查）才能入库，拒绝项写 `rejected.jsonl` 留痕。**边界声明**：校验门消灭的是*伪造证据*（编造 quote/页码），不能消灭*断章取义*（quote 真实但不支持结论）——后者由 M3 Reviewer 与 citation_precision 评测负责。付费墙（401/402/403）一律拒绝下载；扫描件/损坏 PDF 诚实报 `parse_error`，不硬抽。
 
 ## 目录结构
 

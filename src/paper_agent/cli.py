@@ -1,6 +1,6 @@
 """Command line interface.
 
-M0: --version / info. M1 adds: search / review.
+M0: --version / info. M1: search / review. M2: read (deep-read evidence chain).
 Exit codes: 0 success, 2 structured tool failure (details on stderr).
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import __version__
 from .agents.single import SingleAgent
-from .config import load_limits
+from .config import LLMConfig, load_limits
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,10 +37,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_review.add_argument("query")
     p_review.add_argument("--top-k", type=int, default=None)
     p_review.add_argument("--out", type=Path, default=Path("outputs/paper-agent"))
+    p_read = sub.add_parser(
+        "read",
+        help="deep-read a public PDF: download -> parse -> hybrid extract -> gate -> evidence store",
+    )
+    p_read.add_argument("target", help="arXiv id (e.g. 2502.01113) or public PDF URL")
+    p_read.add_argument("--out", type=Path, default=Path("outputs/paper-agent"))
+    p_read.add_argument("--db", type=Path, default=Path(".cache/evidence.sqlite"))
+    p_read.add_argument(
+        "--no-llm", action="store_true", help="force rules-only extraction (baseline mode)"
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    from dotenv import load_dotenv
+
+    load_dotenv()  # local .env only; never committed
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "info":
@@ -78,6 +91,28 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         print(f"papers found: {len(run.search.papers)}")
+        return 0
+    if args.command == "read":
+        kwargs: dict = {"out_root": args.out, "db_path": args.db}
+        if args.no_llm:
+            kwargs["llm_config"] = LLMConfig(
+                provider="none", model="", base_url="", enabled=False,
+                disable_reason="--no-llm flag",
+            )
+        agent = SingleAgent(**kwargs)
+        run = agent.read_paper(args.target)
+        print(f"run_id: {run.run_id}")
+        print(f"paper:  {run.paper_id}")
+        print(f"evidence: {run.evidence_path}")
+        print(f"rejected: {run.rejected_path}")
+        print(f"trace:    {run.trace_path}")
+        print(
+            f"claims accepted: {len(run.claims)}, rejected: {len(run.rejected)}, "
+            f"llm_enabled: {run.llm_enabled}"
+        )
+        if run.error is not None:
+            print(f"read failed: {run.error.type}: {run.error.message}", file=sys.stderr)
+            return 2
         return 0
     parser.print_help()
     return 0

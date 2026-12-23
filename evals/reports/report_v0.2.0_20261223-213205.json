@@ -1,0 +1,79 @@
+{
+  "version": "0.2.0",
+  "timestamp": "20261223-213205",
+  "check": "quote_locatable",
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "case_id": "m2-001",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-002",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-003",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-004",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-005",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-006",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-rules@v0.2.0"
+    },
+    {
+      "case_id": "m2-007",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-llm:deepseek-flash@v0.2.0"
+    },
+    {
+      "case_id": "m2-008",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-llm:deepseek-flash@v0.2.0"
+    },
+    {
+      "case_id": "m2-009",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-llm:deepseek-flash@v0.2.0"
+    },
+    {
+      "case_id": "m2-010",
+      "passed": true,
+      "page_ok": true,
+      "section_ok": true,
+      "extracted_by": "reader-llm:deepseek-flash@v0.2.0"
+    }
+  ]
+}
