@@ -69,6 +69,32 @@ def _slug(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")
 
 
+def _column_aware_text(page) -> str:
+    """Read two-column pages left-column-then-right-column instead of letting
+    ``sort=True`` interleave columns into garbled cross-column fragments (M3/M4
+    real finding). Full-width blocks (title/abstract) come first; single-column
+    pages fall back to sorted text."""
+    width = page.rect.width
+    blocks = [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
+    if not blocks:
+        return page.get_text("text", sort=True)
+    mid = width / 2
+    full, left, right = [], [], []
+    for x0, y0, x1, y1, text, _no, _typ in blocks:
+        if (x1 - x0) > width * 0.6:
+            full.append((y0, text))
+        elif (x0 + x1) / 2 < mid:
+            left.append((y0, text))
+        else:
+            right.append((y0, text))
+    if left and right:
+        full.sort(key=lambda t: t[0])
+        left.sort(key=lambda t: t[0])
+        right.sort(key=lambda t: t[0])
+        return "\n".join(t for _, t in full + left + right)
+    return page.get_text("text", sort=True)
+
+
 def parse_pdf(path: str | Path, sha256: str | None = None) -> ParseResult:
     p = Path(path)
     try:
@@ -94,7 +120,7 @@ def parse_pdf(path: str | Path, sha256: str | None = None) -> ParseResult:
     open_section: Section | None = None
     try:
         for i, page in enumerate(doc, 1):
-            text = page.get_text("text", sort=True)
+            text = _column_aware_text(page)
             pages.append(ParsedPage(page=i, text=text))
             for line in text.splitlines():
                 line_s = line.strip()

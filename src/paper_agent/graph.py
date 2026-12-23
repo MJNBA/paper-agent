@@ -105,7 +105,7 @@ def run_survey(
         return (monotonic() - start) > limits.run_budget_s or tokens_used > limits.run_budget_tokens
 
     def planner(state: SurveyState):
-        logger.log("run_start", mode="survey", query=query, agent="graph@v0.3.0",
+        logger.log("run_start", mode="survey", query=query, agent="graph@v0.4.0",
                    llm_enabled=llm_config.enabled, llm_model=llm_config.model)
         return {"papers": [], "claims": [], "demoted": [], "parsed_map": {}, "verdicts": [],
                 "last_verdicts": [], "rewrite_rounds": 0, "paper_errors": {}, "tokens_used": 0,

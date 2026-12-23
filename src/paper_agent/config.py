@@ -91,8 +91,10 @@ class LLMConfig:
 def load_llm_config(env: Mapping[str, str] | None = None) -> LLMConfig:
     """Resolve LLM settings; missing key/model disables the LLM path (rules-only).
 
-    Default provider is deepseek (model deepseek-flash, verified 2026-12-23);
-    LLM_PROVIDER=openai switches to any OpenAI-compatible endpoint.
+    Default provider is deepseek (model deepseek-v4-pro since M4; deepseek-flash
+    remains available via PAPER_AGENT_MODEL). Both are hybrid reasoning models on
+    this endpoint (verified 2026-12-23); v4-pro measured faster/cheaper on the
+    Reviewer task. LLM_PROVIDER=openai switches to any OpenAI-compatible endpoint.
     """
     source = os.environ if env is None else env
     provider = (source.get("LLM_PROVIDER") or "deepseek").strip().lower()
@@ -100,7 +102,7 @@ def load_llm_config(env: Mapping[str, str] | None = None) -> LLMConfig:
     if provider == "deepseek":
         key = (source.get("DEEPSEEK_API_KEY") or "").strip() or None
         base = (source.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").strip()
-        model = model_override or "deepseek-flash"
+        model = model_override or "deepseek-v4-pro"
     elif provider == "openai":
         key = (source.get("OPENAI_API_KEY") or "").strip() or None
         base = (source.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip()

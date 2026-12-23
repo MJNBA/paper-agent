@@ -1,0 +1,1 @@
+{"query": "zzzqqqxxx_no_such_topic", "papers": [], "total_found": 0, "error": {"type": "empty_result", "message": "no papers found for query", "retryable": false, "attempts": 1}, "attempts": 1, "source_errors": {}, "_provenance": {"note": "synthetic empty-result fixture for failure_handling case", "recorded_utc": "2026-12-23"}}

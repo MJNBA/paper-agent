@@ -1,0 +1,141 @@
+{
+  "query": "graph retrieval augmented generation",
+  "papers": [
+    {
+      "paper_id": "arxiv:2408.08921",
+      "title": "Graph Retrieval-Augmented Generation: A Survey",
+      "authors": [
+        "Boci Peng",
+        "Yun Zhu",
+        "Yongchao Liu",
+        "Xiaohe Bo",
+        "Haizhou Shi",
+        "Chuntao Hong",
+        "Yan Zhang",
+        "Siliang Tang"
+      ],
+      "year": 2025,
+      "abstract": "Recently, Retrieval-Augmented Generation (RAG) has achieved remarkable success in addressing the challenges of Large Language Models (LLMs) without necessitating retraining. By referencing an external knowledge base, RAG refines LLM outputs, effectively mitigating issues such as “hallucination,” lack of domain-specific knowledge, and outdated information. However, the complex structure of relationships among different entities in databases presents challenges for RAG systems. In response, GraphRAG leverages structural information across entities to enable more precise and comprehensive retrieval, capturing relational knowledge and facilitating more accurate, context-aware responses. Given the novelty and potential of GraphRAG, a systematic review of current technologies is imperative. This article provides the first comprehensive overview of GraphRAG methodologies. We formalize the GraphRAG workflow, encompassing Graph-Based Indexing, Graph-Guided Retrieval, and Graph-Enhanced Generation. We then outline the core technologies and training methods at each stage. Additionally, we examine downstream tasks, application domains, evaluation methodologies, and industrial use cases of GraphRAG. Finally, we explore future research directions to inspire further inquiries and advance progress in the field. In order to track recent progress, we set up a repository at https://github.com/pengboci/GraphRAG-Survey.",
+      "abs_url": "https://doi.org/10.1145/3777378",
+      "pdf_url": "https://arxiv.org/pdf/2408.08921",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.1145/3777378",
+      "cited_by_count": 1138,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2508.05498",
+      "title": "GRAIL:Learning to Interact with Large Knowledge Graphs for Retrieval Augmented Reasoning",
+      "authors": [
+        "Ge Chang",
+        "Jinbo Su",
+        "Jiacheng Liu",
+        "Pengfei Yang",
+        "Yuhao Shang",
+        "Huiwen Zheng",
+        "Hongli Ma",
+        "Yan Liang",
+        "Yuanchun Li",
+        "Yunxin Liu"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) integrated with Retrieval-Augmented Generation (RAG) techniques have exhibited remarkable performance across a wide range of domains. However, existing RAG approaches primarily operate on unstructured data and demonstrate limited capability in handling structured knowledge such as knowledge graphs. Meanwhile, current graph retrieval methods fundamentally struggle to capture holistic graph structures while simultaneously facing precision control challenges that manifest as either critical information gaps or excessive redundant connections, collectively undermining reasoning performance. To address this challenge, we propose GRAIL: Graph-Retrieval Augmented Interactive Learning, a framework designed to interact with large-scale graphs for retrieval-augmented reasoning. Specifically, GRAIL integrates LLM-guided random exploration with path filtering to establish a data synthesis pipeline, where a fine-grained reasoning trajectory is automatically generated for each task. Based on the synthesized data, we then employ a two-stage training process to learn a policy that dynamically decides the optimal actions at each reasoning step. The overall objective of precision-conciseness balance in graph retrieval is decoupled into fine-grained process-supervised rewards to enhance data efficiency and training stability. In practical deployment, GRAIL adopts an interactive retrieval paradigm, enabling the model to autonomously explore graph paths while dynamically balancing retrieval breadth and precision. Extensive experiments have shown that GRAIL achieves an average accuracy improvement of 21.01% and F1 improvement of 22.43% on three knowledge graph question-answering datasets. Our source code and datasets is available at https://github.com/Changgeww/GRAIL.",
+      "abs_url": "https://arxiv.org/abs/2508.05498v2",
+      "pdf_url": "https://arxiv.org/pdf/2508.05498v2",
+      "primary_category": "cs.AI",
+      "version": "v2",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "openalex:W4411120544",
+      "title": "GRAG: Graph Retrieval-Augmented Generation",
+      "authors": [
+        "Yuntong Hu",
+        "Zhihan Lei",
+        "Zheng Zhang",
+        "Bo Pan",
+        "Chen Ling",
+        "Liang Zhao"
+      ],
+      "year": 2025,
+      "abstract": "Naive Retrieval-Augmented Generation (RAG) focuses on individual documents during retrieval and, as a result, falls short in handling networked documents which are very popular in many applications such as citation graphs, social media, and knowledge graphs. To overcome this limitation, we introduce Graph Retrieval-Augmented Generation (GRAG), which tackles the fundamental challenges in retrieving textual subgraphs and integrating the joint textual and topological information into Large Language Models (LLMs) to enhance its generation. To enable efficient textual subgraph retrieval, we propose a novel divide-and-conquer strategy that retrieves the optimal subgraph structure in linear time. To achieve graph context-aware generation, incorporate textual graphs into LLMs through two complementary views—the text view and the graph view—enabling LLMs to more effectively comprehend and utilize the graph context. Extensive experiments on graph reasoning benchmarks demonstrate that in scenarios requiring multi-hop reasoning on textual graphs, our GRAG approach significantly outperforms current state-of-the-art RAG methods. Our datasets as well as codes of GRAG are available at https://github.com/HuieL/GRAG.",
+      "abs_url": "https://doi.org/10.18653/v1/2025.findings-naacl.232",
+      "pdf_url": "https://aclanthology.org/2025.findings-naacl.232.pdf",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.18653/v1/2025.findings-naacl.232",
+      "cited_by_count": 439,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2611.13127",
+      "title": "Activation-Guided Graph Retrieval for Cognitive Memory Reconstruction in Language Model Systems",
+      "authors": [
+        "Marvin Danig"
+      ],
+      "year": 2026,
+      "abstract": "Retrieval-augmented language model systems generally select context by query-conditioned relevance. We argue that long-lived AI systems require a second operator: activation-conditioned memory availability. We specify an architecture in which request and goal cues seed an authorized memory graph, activation and fan attenuation allocate a bounded traversal frontier, retrieved entities recursively emit cues, and a typed evidence graph is reconstructed before generation. The specification yields five architectural consequences about candidate selection, traversal control, graph regularization, evidence reconstruction, and reinforcement. We derive implementation-level cost estimates and define ablations, failure conditions, and a reproducible evaluation protocol. The central claim is narrowed or falsified if a simpler graph reranker matches full traversal on causal and temporal recovery under equal budgets. This architecture-and-analysis preprint reports no benchmark measurements. If the claim holds, retrieval returns the evidence path that makes a memory available, not only a ranked list.",
+      "abs_url": "https://arxiv.org/abs/2611.13127v1",
+      "pdf_url": "https://arxiv.org/pdf/2611.13127v1",
+      "primary_category": "cs.AI",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2501.13958",
+      "title": "A Survey of Graph Retrieval-Augmented Generation for Customized Large Language Models",
+      "authors": [
+        "Qinggang Zhang",
+        "Shengyuan Chen",
+        "Yuanchen Bei",
+        "Zheng Yuan",
+        "Huachi Zhou",
+        "Zijin Hong",
+        "Chen, Hao",
+        "Yilin Xiao",
+        "Chuang Zhou",
+        "Junnan Dong",
+        "Yi Chang",
+        "Xiao Huang"
+      ],
+      "year": 2025,
+      "abstract": "Large language models (LLMs) have demonstrated remarkable capabilities in a wide range of tasks, yet their application to specialized domains remains challenging due to the need for deep expertise. Retrieval-Augmented generation (RAG) has emerged as a promising solution to customize LLMs for professional fields by seamlessly integrating external knowledge bases, enabling real-time access to domain-specific expertise during inference. Despite its potential, traditional RAG systems, based on flat text retrieval, face three critical challenges: (i) complex query understanding in professional contexts, (ii) difficulties in knowledge integration across distributed sources, and (iii) system efficiency bottlenecks at scale. This survey presents a systematic analysis of Graph-based Retrieval-Augmented Generation (GraphRAG), a new paradigm that revolutionizes domain-specific LLM applications. GraphRAG addresses traditional RAG limitations through three key innovations: (i) graph-structured knowledge representation that explicitly captures entity relationships and domain hierarchies, (ii) efficient graph-based retrieval techniques that enable context-preserving knowledge retrieval with multihop reasoning ability, and (iii) structure-aware knowledge integration algorithms that leverage retrieved knowledge for accurate and logical coherent generation of LLMs. In this survey, we systematically analyze the technical foundations of GraphRAG and examine current implementations across various professional domains, identifying key technical challenges and promising research directions. All the related resources of GraphRAG, including research papers, open-source data, and projects, are collected for the community in https://github.com/DEEP-PolyU/Awesome-GraphRAG.",
+      "abs_url": "http://arxiv.org/abs/2501.13958",
+      "pdf_url": "https://arxiv.org/pdf/2501.13958",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.48550/arxiv.2501.13958",
+      "cited_by_count": 399,
+      "sources": [
+        "openalex"
+      ]
+    }
+  ],
+  "total_found": null,
+  "error": null,
+  "attempts": 1,
+  "source_errors": {},
+  "_provenance": {
+    "query": "graph retrieval augmented generation",
+    "recorded_utc": "2026-12-23T16:05:33.718779+00:00",
+    "source": "live MultiSourceSearcher (arXiv+OpenAlex)"
+  }
+}

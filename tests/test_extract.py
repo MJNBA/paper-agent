@@ -117,7 +117,7 @@ def test_llm_fills_gaps(tmp_path):
     assert err is None
     assert len(cands) == 1
     assert cands[0].provenance == "llm"
-    assert cands[0].model == "deepseek-flash"
+    assert cands[0].model == "deepseek-v4-pro"
     assert usage["total_tokens"] == 150
     assert stub.calls[0]["temperature"] == 0
 

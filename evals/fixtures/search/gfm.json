@@ -1,0 +1,135 @@
+{
+  "query": "graph foundation model retrieval",
+  "papers": [
+    {
+      "paper_id": "arxiv:2502.01113",
+      "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation",
+      "authors": [
+        "Linhao Luo",
+        "Zicheng Zhao",
+        "Gholamreza Haffari",
+        "Dinh Phung",
+        "Chen Gong",
+        "Shirui Pan"
+      ],
+      "year": 2025,
+      "abstract": "Retrieval-augmented generation (RAG) has proven effective in integrating knowledge into large language models (LLMs). However, conventional RAGs struggle to capture complex relationships between pieces of knowledge, limiting their performance in intricate reasoning that requires integrating knowledge from multiple sources. Recently, graph-enhanced retrieval augmented generation (GraphRAG) builds graph structure to explicitly model these relationships, enabling more effective and efficient retrievers. Nevertheless, its performance is still hindered by the noise and incompleteness within the graph structure. To address this, we introduce GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented generation. GFM-RAG is powered by an innovative graph neural network that reasons over graph structure to capture complex query-knowledge relationships. The GFM with 8M parameters undergoes a two-stage training process on large-scale datasets, comprising 60 knowledge graphs with over 14M triples and 700k documents. This results in impressive performance and generalizability for GFM-RAG, making it the first graph foundation model applicable to unseen datasets for retrieval without any fine-tuning required. Extensive experiments on three multi-hop QA datasets and seven domain-specific RAG datasets demonstrate that GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws, highlighting its potential for further improvement.",
+      "abs_url": "https://arxiv.org/abs/2502.01113v3",
+      "pdf_url": "https://arxiv.org/pdf/2502.01113v3",
+      "primary_category": "cs.IR",
+      "version": "v3",
+      "source": "merged",
+      "doi": "10.52202/085713-1222",
+      "cited_by_count": 167,
+      "sources": [
+        "arxiv",
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2502.18763",
+      "title": "CommGPT: A Graph and Retrieval-Augmented Multimodal Communication Foundation Model",
+      "authors": [
+        "Feibo Jiang",
+        "Wanyun Zhu",
+        "Li Dong",
+        "Kezhi Wang",
+        "Kun Yang",
+        "Cunhua Pan",
+        "Octavia A. Dobre"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) exhibit advanced cognitive and decision-making capabilities, positioning them as a pivotal technology for 6G networks. However, applying LLMs to the communication domain faces three major challenges: 1) Inadequate communication data; 2) Restricted input modalities; and 3) Difficulty in knowledge retrieval. To overcome these issues, we propose CommGPT, a multimodal foundation model designed specifically for communications. First, we create high-quality pretraining and fine-tuning datasets tailored to communication, enabling the LLM to engage in further pretraining and fine-tuning with communication concepts and knowledge. Then, we design a multimodal encoder to understand and process information from various input modalities. Next, we construct a Graph and Retrieval-Augmented Generation (GRG) framework, efficiently coupling Knowledge Graph (KG) with Retrieval-Augmented Generation (RAG) for multi-scale learning. Finally, we demonstrate the feasibility and effectiveness of the CommGPT through experimental validation.",
+      "abs_url": "https://arxiv.org/abs/2502.18763v1",
+      "pdf_url": "https://arxiv.org/pdf/2502.18763v1",
+      "primary_category": "cs.IT",
+      "version": "v1",
+      "source": "merged",
+      "doi": "10.1109/mcom.001.2500111",
+      "cited_by_count": 14,
+      "sources": [
+        "arxiv",
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2608.29004",
+      "title": "Context-Aware Interpretable Representations for Retrieval and Graph Convolutional Network Classification",
+      "authors": [
+        "Thiago César Castilho Almeida",
+        "Gustavo Rosseto Letício",
+        "Vinicius Atsushi Sato Kawai",
+        "Daniel Carlos Guimarães Pedronette"
+      ],
+      "year": 2026,
+      "abstract": "The advances in visual information modeling and representation during the last decades are remarkable, mainly supported by Convolutional Neural Networks, Transformer-based, and Foundation Models. Despite this progress, critical challenges regarding the nature of similarity assessment and model transparency have been neglected. A primary concern is the Geometric Gap, where traditional pairwise measures fail to capture the intrinsic geometry of the dataset manifold. Furthermore, the Interpretability Gap persists, as representations often lack alignment with human cognition. Therefore, how to provide interpretability to representations while maintaining low dimensionality and high effectiveness in downstream tasks remains an open challenge. In this paper, we propose a novel unsupervised framework that integrates Manifold Learning strategies with Rank-based Interpretable Graph Embeddings. Our approach effectively bridges these gaps by first characterizing the contextual information of the dataset through manifold analysis and subsequently generating sparse, self-explainable embeddings. The proposed approach employs a flexible formulation, allowing different Manifold Learning and Representation Learning strategies. Extensive experimental evaluation across diverse datasets and features demonstrates that our Context-Aware representations not only provide intrinsic interpretability and dimensionality reduction but also maintain or enhance effectiveness in downstream tasks, specifically in image retrieval and semi-supervised classification using Graph Convolutional Networks (GCNs).",
+      "abs_url": "https://arxiv.org/abs/2608.29004v1",
+      "pdf_url": "https://arxiv.org/pdf/2608.29004v1",
+      "primary_category": "cs.LG",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "openalex:W7196926858",
+      "title": "RAG4GFM: Bridging Knowledge Gaps in Graph Foundation Models through Graph Retrieval Augmented Generation",
+      "authors": [
+        "Xingliang Wang",
+        "Zemin Liu",
+        "Junxiao Han",
+        "Shuiguang Deng"
+      ],
+      "year": 2025,
+      "abstract": "Graph Foundation Models (GFMs) have demonstrated remarkable potential across graph learning tasks but face significant challenges in knowledge updating and reasoning faithfulness. To address these issues, we introduce the Retrieval-Augmented Generation (RAG) paradigm for GFMs, which leverages graph knowledge retrieval. We propose RAG4GFM, an end-to-end framework that seamlessly integrates multi-level graph indexing, task-aware retrieval, and graph fusion enhancement. RAG4GFM implements a hierarchical graph indexing architecture, enabling multi-granular graph indexing while achieving efficient logarithmic-time retrieval. The task-aware retriever implements adaptive retrieval strategies for node, edge, and graph-level tasks to surface structurally and semantically relevant evidence. The graph fusion enhancement module fuses retrieved graph features with query features and augments the topology with sparse adjacency links that preserve structural and semantic proximity, yielding a fused graph for GFM inference. Extensive experiments conducted across diverse GFM applications demonstrate that RAG4GFM significantly enhances both the efficiency of knowledge updating and reasoning faithfulness\\footnote{Code: \\url{https://github.com/Matrixmax/RAG4GFM}.}.",
+      "abs_url": "https://doi.org/10.52202/085713-0281",
+      "pdf_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/0c3ce12ad831324fff8144c8025eb17b-Paper-Conference.pdf",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.52202/085713-0281",
+      "cited_by_count": 9,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2603.07179",
+      "title": "Retrieving Minimal and Sufficient Reasoning Subgraphs with Graph Foundation Models for Path-aware GraphRAG",
+      "authors": [
+        "Haonan Yuan",
+        "Qingyun Sun",
+        "Junhua Shi",
+        "Mingjun Liu",
+        "Jiaqi Yuan",
+        "Ziwei Zhang",
+        "Xingcheng Fu",
+        "Jianxin Li"
+      ],
+      "year": 2026,
+      "abstract": "Graph-based retrieval-augmented generation (GraphRAG) exploits structured knowledge to support knowledge-intensive reasoning. However, most existing methods treat graphs as intermediate artifacts, and the few subgraph-based retrieval methods depend on heuristic rules coupled with domain-specific distributions. They fail in typical cold-start scenarios where data in target domains is scarce, thus yielding reasoning contexts that are either informationally incomplete or structurally redundant. In this work, we revisit retrieval from a structural perspective, and propose GFM-Retriever that directly responds to user queries with a subgraph, where a pre-trained Graph Foundation Model acts as a cross-domain Retriever for multi-hop path-aware reasoning. Building on this perspective, we repurpose a pre-trained GFM from an entity ranking function into a generalized retriever to support cross-domain retrieval. On top of the retrieved graph, we further derive a label-free subgraph selector optimized by a principled Information Bottleneck objective to identify the query-conditioned subgraph, which contains informationally sufficient and structurally minimal golden evidence in a self-contained \"core set\". To connect structure with generation, we explicitly extract and reorganize relational paths as in-context prompts, enabling interpretable reasoning. Extensive experiments on multi-hop question answering benchmarks demonstrate that GFM-Retriever achieves state-of-the-art performance in both retrieval quality and answer generation, while maintaining efficiency.",
+      "abs_url": "https://arxiv.org/abs/2603.07179v1",
+      "pdf_url": "https://arxiv.org/pdf/2603.07179v1",
+      "primary_category": "cs.IR",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    }
+  ],
+  "total_found": null,
+  "error": null,
+  "attempts": 1,
+  "source_errors": {},
+  "_provenance": {
+    "query": "graph foundation model retrieval",
+    "recorded_utc": "2026-12-23T16:05:42.379265+00:00",
+    "source": "live MultiSourceSearcher (arXiv+OpenAlex)"
+  }
+}

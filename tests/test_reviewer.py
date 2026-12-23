@@ -78,7 +78,7 @@ def test_llm_semantic_verdicts(tmp_path):
     assert v.verdict == "unsupported"
     assert v.action == "revise"
     assert v.semantic_checked is True
-    assert "deepseek-flash" in v.reviewer
+    assert "deepseek-v4-pro" in v.reviewer
     assert res.llm_usage["total_tokens"] == 120
     assert stub.calls[0]["temperature"] == 0
 
