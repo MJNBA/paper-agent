@@ -14,6 +14,11 @@ ErrorType = Literal[
     "network",
     "parse_error",
     "http_error",
+    # M2 additions
+    "paywall",
+    "not_pdf",
+    "too_large",
+    "llm_error",
 ]
 
 
@@ -81,3 +86,53 @@ class SearchResult(BaseModel):
     @property
     def ok(self) -> bool:
         return self.error is None
+
+
+# --- M2: evidence chain contracts (manual §3.4) ---
+
+ClaimType = Literal["contribution", "method", "dataset", "metric", "limitation"]
+
+
+class ClaimEvidence(BaseModel):
+    url: str
+    page: int
+    section: str | None = None
+    quote: str
+
+
+class Claim(BaseModel):
+    """Ingested claim: passed the mechanical gate; semantic check is M3 Reviewer."""
+
+    claim_id: str
+    paper_id: str
+    claim_type: ClaimType
+    text: str
+    evidence: ClaimEvidence
+    confidence: Literal["high", "medium", "low"]
+    extracted_by: str
+    extracted_by_extra: str | None = None  # merged provenance after dedup
+
+
+class ClaimCandidate(BaseModel):
+    """Pre-gate candidate from rules or LLM."""
+
+    paper_id: str
+    claim_type: str
+    text: str
+    quote: str
+    page: int
+    section: str | None = None
+    provenance: Literal["rule", "llm"]
+    url: str = ""
+    model: str | None = None
+
+
+class RejectedClaim(BaseModel):
+    candidate: ClaimCandidate
+    reason: str
+
+
+class GateOutput(BaseModel):
+    accepted: list[Claim] = Field(default_factory=list)
+    rejected: list[RejectedClaim] = Field(default_factory=list)
+    corrections: list[dict] = Field(default_factory=list)
