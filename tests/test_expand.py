@@ -36,7 +36,8 @@ GRAPH = {
 
 
 def handler(request):
-    url = str(request.url)
+    from urllib.parse import unquote
+    url = unquote(str(request.url))
     if "filter=cites:" in url:
         return httpx.Response(200, content=json.dumps({"results": []}).encode())
     if "filter=ids.openalex:" in url:

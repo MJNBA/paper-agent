@@ -9,7 +9,7 @@ def paper(pid, title, year, source="arxiv", **kw):
     base = dict(
         paper_id=pid, title=title, year=year,
         abs_url=f"https://arxiv.org/abs/{pid.split(':')[-1]}",
-        source=source,
+        source=source, sources=[source],
     )
     base.update(kw)
     return Paper(**base)

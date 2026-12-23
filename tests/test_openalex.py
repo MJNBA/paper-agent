@@ -128,7 +128,8 @@ def test_polite_pool_mailto_param():
 
     s, _ = make_searcher(handler, mailto="dev@example.com")
     s.search("graph rag")
-    assert "mailto=dev@example.com" in seen["url"]
+    from urllib.parse import unquote
+    assert "mailto=dev@example.com" in unquote(seen["url"])
 
 
 def test_request_interval_between_calls():
