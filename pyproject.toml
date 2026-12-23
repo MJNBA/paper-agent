@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "paper-agent"
+dynamic = ["version"]
+description = "Evidence-grounded multi-agent literature review assistant: Searcher / Reader / Synthesizer / Reviewer."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MJNBA" }]
+keywords = ["agent", "multi-agent", "literature-review", "arxiv", "evidence", "hallucination-control"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# M0 runtime is stdlib-only. Milestone deps are added with their features:
+# M1 search/LLM, M2 PDF parsing, M3 LangGraph + extra sources. See docs/plans/.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.4,<9"]
+
+[project.scripts]
+paper-agent = "paper_agent.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/MJNBA/paper-agent"
+Repository = "https://github.com/MJNBA/paper-agent"
+Blueprint = "https://github.com/adongwanai/AgentGuide/blob/main/projects/01-paper-agent/README.md"
+
+[tool.hatch.version]
+path = "src/paper_agent/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paper_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

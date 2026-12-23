@@ -1,0 +1,83 @@
+# Paper Agent
+
+> 能检索论文、阅读 PDF、抽取贡献、对比方法并生成**可追溯综述**的多 Agent 系统。
+> 每条综述结论必须携带可定位证据（paper / page / section / quote）；无证据的断言显式标注为不确定。
+
+**目标用户**：需要快速摸清一个方向代表工作的研究生与算法工程师。
+**典型输入**：一个研究主题，或一篇指定 PDF，或一组待对比的论文。
+**典型输出**：带页码与章节引用的综述、对比表、BibTeX、证据文件、评测报告。
+
+项目的价值不在「总结论文」，而在完整覆盖学术检索、PDF 解析、证据引用、表格对比、笔记沉淀与评测六件事，并且**用指标证明幻觉被控制住了**。
+
+## 里程碑状态
+
+| 里程碑 | 内容 | 分支 | tag | 状态 |
+|:---|:---|:---|:---|:---|
+| M0 | 脚手架、核心文档、最小 CLI | `chore/scaffold` | v0.0.1 | ✅ |
+| M1 | arXiv 检索 + 5 篇带链接短综述（单 agent） | `feat/m1-search-review` | v0.1.0 | 计划中 |
+| M2 | PDF 解析 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | 计划中 |
+| M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | 计划中 |
+| M4 | ≥20 条 eval case + CI | `feat/m4-eval-trace` | v0.4.0 | 计划中 |
+| M5 | 可复现 README + 失败复盘 + 交付 | `chore/m5-docs-resume` | v1.0.0 | 计划中 |
+
+## 安装
+
+需要 Python ≥ 3.10。推荐 [uv](https://docs.astral.sh/uv/)：
+
+```bash
+git clone https://github.com/MJNBA/paper-agent.git
+cd paper-agent
+uv sync                        # 创建虚拟环境并按 uv.lock 安装锁定版本
+uv run paper-agent --version   # 输出: paper-agent 0.0.1
+uv run pytest                  # 运行测试
+```
+
+或使用 pip：
+
+```bash
+pip install -e .
+paper-agent --version
+```
+
+配置密钥（M1 起才需要；密钥永不进仓库）：
+
+```bash
+cp .env.example .env   # Windows: Copy-Item .env.example .env
+# 在 .env 中填入你自己的键值
+```
+
+## 最小示例
+
+M0 仅提供版本与配置查询：
+
+```bash
+paper-agent --version   # paper-agent 0.0.1
+paper-agent info        # 打印版本与全部运行上限/预算
+```
+
+M1 起将提供 `search` / `read` / `review` 等子命令，本节随里程碑更新。
+
+## 目录结构
+
+```text
+paper-agent/
+├── docs/            blueprint(出处与改动) / acceptance(验收) / architecture(架构) / plans(里程碑计划)
+├── src/paper_agent/ config(上限与预算) / tools(七个工具) / agents(四角色) / store(证据库) / cli
+├── evals/           cases.jsonl 与评测报告（M2 雏形，M4 补齐 ≥20 条）
+├── tests/           pytest
+└── outputs/         运行输出（仅保留一份脱敏样例 run，其余被 .gitignore 忽略）
+```
+
+## 文档
+
+- [docs/blueprint.md](docs/blueprint.md)：上游蓝图出处与逐条改动
+- [docs/acceptance.md](docs/acceptance.md)：六条完成标准与里程碑验收门槛
+- [docs/architecture.md](docs/architecture.md)：四角色划分、编排拓扑与交接契约
+- [docs/plans/](docs/plans/)：每个里程碑一份计划（先写计划再实现）
+- [CONTRIBUTING.md](CONTRIBUTING.md)：开发流程与插件安装
+
+## 致谢与许可
+
+- 项目蓝图改自 [AgentGuide](https://github.com/adongwanai/AgentGuide) 的 [paper-agent 蓝图](https://github.com/adongwanai/AgentGuide/blob/main/projects/01-paper-agent/README.md)（CC BY 4.0）。上游仅有文档蓝图、无可运行代码；本仓库全部实现自行完成，改动点逐条记录于 [docs/blueprint.md](docs/blueprint.md)。
+- 本仓库代码以 [MIT](LICENSE) 许可开源。
+- 版权与合规红线：PDF 原文不进仓库；只下载公开可访问 PDF；密钥只走 `.env`。
