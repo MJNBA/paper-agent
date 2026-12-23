@@ -107,3 +107,66 @@ def test_review_command(monkeypatch, capsys, tmp_path):
     assert main(["review", "graph rag", "--out", str(tmp_path)]) == 0
     out = capsys.readouterr().out
     assert "review.md" in out
+
+
+# --- M2: read subcommand ---
+
+
+def test_read_command_ok(monkeypatch, capsys, tmp_path):
+    from types import SimpleNamespace
+
+    run = SimpleNamespace(
+        run_id="r2",
+        out_dir=tmp_path,
+        error=None,
+        claims=[{"claim_id": "c-1"}],
+        rejected=[],
+        llm_enabled=False,
+        paper_id="arxiv:2502.01113",
+        evidence_path=tmp_path / "evidence.jsonl",
+        rejected_path=tmp_path / "rejected.jsonl",
+        trace_path=tmp_path / "trace.jsonl",
+    )
+
+    class StubAgent:
+        def __init__(self, *a, **k):
+            pass
+
+        def read_paper(self, target, **k):
+            return run
+
+    monkeypatch.setattr("paper_agent.cli.SingleAgent", StubAgent)
+    assert main(["read", "2502.01113", "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "evidence.jsonl" in out
+    assert "claims" in out.lower()
+
+
+def test_read_command_error_exit(monkeypatch, capsys, tmp_path):
+    from types import SimpleNamespace
+
+    from paper_agent.tools.schemas import ToolError
+
+    run = SimpleNamespace(
+        run_id="r3",
+        out_dir=tmp_path,
+        error=ToolError(type="paywall", message="refused"),
+        claims=[],
+        rejected=[],
+        llm_enabled=False,
+        paper_id="arxiv:1234.5678",
+        evidence_path=tmp_path / "e.jsonl",
+        rejected_path=tmp_path / "r.jsonl",
+        trace_path=tmp_path / "t.jsonl",
+    )
+
+    class StubAgent:
+        def __init__(self, *a, **k):
+            pass
+
+        def read_paper(self, target, **k):
+            return run
+
+    monkeypatch.setattr("paper_agent.cli.SingleAgent", StubAgent)
+    assert main(["read", "1234.5678"]) == 2
+    assert "paywall" in capsys.readouterr().err
