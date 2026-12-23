@@ -39,6 +39,7 @@ class TraceLogger:
         duration_ms: float,
         result_count: int,
         error_type: str | None = None,
+        role: str | None = None,
     ) -> dict:
         return self.log(
             "tool_call",
@@ -47,4 +48,5 @@ class TraceLogger:
             duration_ms=round(duration_ms, 2),
             result_count=result_count,
             error_type=error_type,
+            role=role,
         )
