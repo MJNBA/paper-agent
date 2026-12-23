@@ -97,7 +97,7 @@ def extract_rules(
                     ClaimCandidate(
                         paper_id=paper_id,
                         claim_type=ctype,
-                        text=_trim_words(sent, 400),
+                        text=quote,  # extractive: never assert beyond the quote (Reviewer finding 2026-12-23)
                         quote=quote,
                         page=pg.page,
                         section=parsed.page_sections.get(pg.page),

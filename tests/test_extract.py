@@ -56,6 +56,20 @@ def test_rules_cover_types_and_quotes_locatable(tmp_path):
         assert norm(c.quote) in norm(page_text)
 
 
+def test_rule_text_never_exceeds_quote(tmp_path):
+    """Real finding 2026-12-23: a 300-400 char sentence gave text longer than the
+    truncated quote; the Reviewer rightly flagged the unsupported tail. Rule
+    claims are extractive: text must not assert beyond the quote."""
+    long_sent = "We propose a novel framework " + "with many carefully designed components " * 8 + "for evidence grounded review."
+    assert 300 < len(long_sent) < 400
+    parsed = parse_pdf(make_pdf(tmp_path / "long.pdf", [["1 Introduction", long_sent]]))
+    cands = extract_rules(parsed, "arxiv:2502.01113", "u", limits=load_limits(env={}))
+    assert cands
+    for c in cands:
+        assert len(c.text) <= len(c.quote)
+        assert norm(c.text) in norm(c.quote)
+
+
 class StubLLMClient:
     def __init__(self, content):
         self._content = content
