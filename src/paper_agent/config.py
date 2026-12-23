@@ -1,14 +1,16 @@
-"""Central limits and budgets.
+"""Central limits, budgets and LLM configuration.
 
 Manual §3.5: every cap lives in configuration, never hardcoded in prompts.
 Values here are project defaults; environment variables named
-``PAPER_AGENT_<FIELD_NAME_UPPERCASE>`` override them at load time.
+``PAPER_AGENT_<FIELD_NAME_UPPERCASE>`` override numeric limits at load time.
+LLM settings come from .env (loaded by the CLI); keys never enter the repo,
+logs, traces or repr output.
 """
 
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from typing import Mapping
 
 
@@ -25,6 +27,19 @@ class Limits:
     max_retries: int = 3  # retries per request on transient failures
     run_budget_s: int = 900  # wall-clock budget per run
     run_budget_tokens: int = 200_000  # token budget per run
+    # --- M2: evidence chain ---
+    quote_max_chars: int = 300  # copyright: short quotes only (manual §10.1)
+    quote_min_chars: int = 20  # reject trivially short quotes
+    max_claims_per_paper: int = 15  # ingestion cap per paper
+    llm_max_calls_per_paper: int = 2  # LLM gap-filling budget
+    llm_input_max_chars: int = 12_000  # LLM context truncation
+    max_pdf_bytes: int = 50_000_000  # download size cap
+    download_allowed_hosts: tuple[str, ...] = (
+        "arxiv.org",
+        "export.arxiv.org",
+        "openreview.net",
+        "aclanthology.org",
+    )
 
 
 def load_limits(env: Mapping[str, str] | None = None) -> Limits:
@@ -32,10 +47,13 @@ def load_limits(env: Mapping[str, str] | None = None) -> Limits:
 
     Raises ValueError on non-numeric or non-positive overrides so a bad
     environment fails fast instead of silently changing run behavior.
+    Non-numeric fields (host allowlist) are not env-overridable.
     """
     source = os.environ if env is None else env
     overrides: dict[str, object] = {}
     for f in fields(Limits):
+        if not isinstance(f.default, (int, float)):
+            continue
         key = f"PAPER_AGENT_{f.name.upper()}"
         if key not in source:
             continue
@@ -49,3 +67,62 @@ def load_limits(env: Mapping[str, str] | None = None) -> Limits:
             raise ValueError(f"{key} must be positive, got {value}")
         overrides[f.name] = value
     return Limits(**overrides)
+
+
+@dataclass(frozen=True)
+class LLMConfig:
+    """LLM endpoint settings. api_key is excluded from repr to prevent leaks."""
+
+    provider: str  # deepseek | openai | none
+    model: str
+    base_url: str
+    api_key: str | None = field(default=None, repr=False)
+    enabled: bool = False
+    temperature: float = 0.0
+    max_tokens: int = 2000
+    disable_reason: str | None = None
+
+
+def load_llm_config(env: Mapping[str, str] | None = None) -> LLMConfig:
+    """Resolve LLM settings; missing key/model disables the LLM path (rules-only).
+
+    Default provider is deepseek (model deepseek-flash, verified 2026-12-23);
+    LLM_PROVIDER=openai switches to any OpenAI-compatible endpoint.
+    """
+    source = os.environ if env is None else env
+    provider = (source.get("LLM_PROVIDER") or "deepseek").strip().lower()
+    model_override = (source.get("PAPER_AGENT_MODEL") or "").strip()
+    if provider == "deepseek":
+        key = (source.get("DEEPSEEK_API_KEY") or "").strip() or None
+        base = (source.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").strip()
+        model = model_override or "deepseek-flash"
+    elif provider == "openai":
+        key = (source.get("OPENAI_API_KEY") or "").strip() or None
+        base = (source.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip()
+        model = model_override
+    else:
+        return LLMConfig(
+            provider="none",
+            model="",
+            base_url="",
+            enabled=False,
+            disable_reason=f"unknown provider {provider!r}",
+        )
+    if not key:
+        return LLMConfig(
+            provider=provider,
+            model=model,
+            base_url=base,
+            enabled=False,
+            disable_reason="missing api key",
+        )
+    if not model:
+        return LLMConfig(
+            provider=provider,
+            model="",
+            base_url=base,
+            api_key=key,
+            enabled=False,
+            disable_reason="missing model name (set PAPER_AGENT_MODEL)",
+        )
+    return LLMConfig(provider=provider, model=model, base_url=base, api_key=key, enabled=True)
