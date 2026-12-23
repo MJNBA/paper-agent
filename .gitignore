@@ -1,0 +1,30 @@
+# secrets: never commit real keys (manual §10.2)
+.env
+.env.*
+!.env.example
+
+# copyrighted PDF originals never enter the repo (manual §10.1)
+*.pdf
+
+# run outputs: keep only the sanitized sample run
+# NOTE: corrected from the manual's literal `outputs/**` + `!outputs/sample-run/**`,
+# which cannot re-include files under an excluded parent directory (git rule).
+# Deviation recorded in docs/plans/m0.md.
+outputs/*
+!outputs/sample-run/
+
+# caches & build artifacts
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# local databases
+*.sqlite
+*.sqlite3
