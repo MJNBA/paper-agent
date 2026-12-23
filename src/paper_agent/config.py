@@ -33,6 +33,7 @@ class Limits:
     quote_min_chars: int = 20  # reject trivially short quotes
     max_claims_per_paper: int = 15  # ingestion cap per paper
     llm_max_calls_per_paper: int = 2  # LLM gap-filling budget
+    reviewer_batch_size: int = 6  # claims per reviewer LLM call (reasoning models need small batches)
     llm_input_max_chars: int = 12_000  # LLM context truncation
     max_pdf_bytes: int = 50_000_000  # download size cap
     download_allowed_hosts: tuple[str, ...] = (

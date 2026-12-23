@@ -104,63 +104,78 @@ class Reviewer:
         total_tokens = 0
         calls = 0
         llm_error: ToolError | None = None
+        batch_size = max(1, self.limits.reviewer_batch_size)
+
+        def mech_fallback(batch: list[Claim], why: str) -> None:
+            for c in batch:
+                verdicts.append(self._mech_verdict(
+                    c, round, ok=True,
+                    reason=f"mechanical-only: quote locatable; semantic unverified ({why})",
+                ))
+
         for pid, cs in by_paper.items():
-            payload = [
-                {"claim_id": c.claim_id, "claim": c.text, "quote": c.evidence.quote,
-                 "page": c.evidence.page, "section": c.evidence.section}
-                for c in cs
-            ]
-            try:
-                client = self._get_client()
-                resp = client.chat.completions.create(
-                    model=self.config.model,
-                    messages=[
-                        {"role": "system", "content": _SYS_PROMPT},
-                        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-                    ],
-                    temperature=self.config.temperature,
-                    max_tokens=self.config.max_tokens,
-                    response_format={"type": "json_object"},
-                )
-            except Exception as exc:
-                llm_error = ToolError(type="llm_error", message=f"reviewer LLM failed: {exc}", retryable=True)
-                for c in cs:
-                    verdicts.append(self._mech_verdict(
-                        c, round, ok=True,
-                        reason="mechanical-only: quote locatable; semantic unverified (LLM failure)",
-                    ))
-                continue
-            usage = getattr(resp, "usage", None)
-            ud = usage.model_dump() if hasattr(usage, "model_dump") else (usage if isinstance(usage, dict) else {})
-            total_tokens += ud.get("total_tokens", 0) or 0
-            calls += 1
-            try:
+            for start in range(0, len(cs), batch_size):
+                batch = cs[start:start + batch_size]
+                payload = [
+                    {"claim_id": c.claim_id, "claim": c.text, "quote": c.evidence.quote,
+                     "page": c.evidence.page, "section": c.evidence.section}
+                    for c in batch
+                ]
+                try:
+                    client = self._get_client()
+                    resp = client.chat.completions.create(
+                        model=self.config.model,
+                        messages=[
+                            {"role": "system", "content": _SYS_PROMPT},
+                            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                        ],
+                        temperature=self.config.temperature,
+                        max_tokens=self.config.max_tokens,
+                        response_format={"type": "json_object"},
+                    )
+                except Exception as exc:
+                    llm_error = ToolError(type="llm_error", message=f"reviewer LLM failed: {exc}", retryable=True)
+                    mech_fallback(batch, "LLM call failure")
+                    continue
+                usage = getattr(resp, "usage", None)
+                ud = usage.model_dump() if hasattr(usage, "model_dump") else (usage if isinstance(usage, dict) else {})
+                total_tokens += ud.get("total_tokens", 0) or 0
+                calls += 1
                 content = resp.choices[0].message.content
-                data = json.loads(content) if content and content.strip() else {}
-                raw = {v.get("claim_id"): v for v in data.get("verdicts", []) if isinstance(v, dict)}
-            except Exception:
-                raw = {}
-                llm_error = ToolError(type="llm_error", message="reviewer LLM returned invalid JSON")
-            for c in cs:
-                rv = raw.get(c.claim_id)
-                if rv is None:
+                if not content or not content.strip():
+                    llm_error = ToolError(
+                        type="llm_error",
+                        message="reviewer LLM returned empty content (reasoning may exhaust max_tokens)",
+                    )
+                    mech_fallback(batch, "empty LLM content")
+                    continue
+                try:
+                    data = json.loads(content)
+                    raw = {v.get("claim_id"): v for v in data.get("verdicts", []) if isinstance(v, dict)}
+                except Exception:
+                    llm_error = ToolError(type="llm_error", message="reviewer LLM returned invalid JSON")
+                    mech_fallback(batch, "invalid LLM JSON")
+                    continue
+                for c in batch:
+                    rv = raw.get(c.claim_id)
+                    if rv is None:
+                        verdicts.append(Verdict(
+                            claim_id=c.claim_id, verdict="insufficient_evidence",
+                            reason="no verdict returned by reviewer LLM", action="revise",
+                            reviewer=f"reviewer-llm:{self.config.model}@v{__version__}",
+                            semantic_checked=True, round=round,
+                        ))
+                        continue
+                    verdict = rv.get("verdict")
+                    action = rv.get("action")
+                    if verdict not in _VALID_VERDICTS or action not in _VALID_ACTIONS:
+                        verdict, action = "insufficient_evidence", "revise"
                     verdicts.append(Verdict(
-                        claim_id=c.claim_id, verdict="insufficient_evidence",
-                        reason="no verdict returned by reviewer LLM", action="revise",
+                        claim_id=c.claim_id, verdict=verdict,
+                        reason=str(rv.get("reason") or "no reason given"), action=action,
                         reviewer=f"reviewer-llm:{self.config.model}@v{__version__}",
                         semantic_checked=True, round=round,
                     ))
-                    continue
-                verdict = rv.get("verdict")
-                action = rv.get("action")
-                if verdict not in _VALID_VERDICTS or action not in _VALID_ACTIONS:
-                    verdict, action = "insufficient_evidence", "revise"
-                verdicts.append(Verdict(
-                    claim_id=c.claim_id, verdict=verdict,
-                    reason=str(rv.get("reason") or "no reason given"), action=action,
-                    reviewer=f"reviewer-llm:{self.config.model}@v{__version__}",
-                    semantic_checked=True, round=round,
-                ))
         return ReviewResult(
             verdicts=verdicts,
             llm_usage={"total_tokens": total_tokens, "calls": calls} if calls else None,

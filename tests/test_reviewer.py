@@ -112,6 +112,37 @@ def test_llm_failure_degrades_mechanical(tmp_path):
     assert res.verdicts[0].action == "pass"  # locatable quote, semantic unverified
 
 
+def test_llm_empty_content_falls_back_mechanical_not_demote(tmp_path):
+    """Real finding 2026-12-23: a reasoning model can return empty content for a
+    large batch; good claims must degrade to mechanical-only, not be demoted."""
+    parsed = parsed_fixture(tmp_path)
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    rev = Reviewer(llm_config=cfg, llm_client=StubLLM(""))
+    res = rev.review([claim()], {"arxiv:2502.01113": parsed})
+    assert res.llm_error is not None
+    v = res.verdicts[0]
+    assert v.action == "pass"
+    assert v.semantic_checked is False
+    assert "mechanical-only" in v.reason
+
+
+def test_batch_chunking_respects_config(tmp_path):
+    parsed = parsed_fixture(tmp_path)
+    payload = json.dumps({"verdicts": [
+        {"claim_id": f"c-{i}", "verdict": "supported", "reason": "ok", "action": "pass"}
+        for i in range(1, 6)
+    ]})
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    stub = StubLLM(payload)
+    rev = Reviewer(llm_config=cfg, llm_client=stub,
+                   limits=load_limits(env={"PAPER_AGENT_REVIEWER_BATCH_SIZE": "2"}))
+    claims = [claim(f"c-{i}") for i in range(1, 6)]
+    res = rev.review(claims, {"arxiv:2502.01113": parsed})
+    assert len(stub.calls) == 3  # 5 claims / batch 2 -> 2+2+1
+    assert len(res.verdicts) == 5
+    assert all(v.action == "pass" for v in res.verdicts)
+
+
 def test_batch_one_call_per_paper(tmp_path):
     p1 = parsed_fixture(tmp_path)
     p2 = parse_pdf(make_pdf(tmp_path / "q.pdf", [["1 Introduction", QUOTE]]))
