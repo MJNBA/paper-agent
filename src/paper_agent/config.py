@@ -79,7 +79,10 @@ class LLMConfig:
     api_key: str | None = field(default=None, repr=False)
     enabled: bool = False
     temperature: float = 0.0
-    max_tokens: int = 2000
+    # Reasoning models (deepseek-flash) spend completion tokens on reasoning
+    # before the answer; 2000 was fully consumed by reasoning in a real run
+    # (2026-12-23), leaving empty content. 8000 gives headroom.
+    max_tokens: int = 8000
     disable_reason: str | None = None
 
 

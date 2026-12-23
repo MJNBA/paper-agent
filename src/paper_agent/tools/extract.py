@@ -176,7 +176,17 @@ class LLMExtractor:
         else:
             usage_dict = None
         try:
-            content = resp.choices[0].message.content
+            choice = resp.choices[0]
+            content = choice.message.content
+            if not content or not content.strip():
+                finish_reason = getattr(choice, "finish_reason", None)
+                return [], usage_dict, ToolError(
+                    type="llm_error",
+                    message=(
+                        f"LLM returned empty content (finish_reason={finish_reason}); "
+                        "reasoning may have exhausted max_tokens — raise max_tokens"
+                    ),
+                )
             data = json.loads(content)
             raw_claims = data.get("claims", [])
             if not isinstance(raw_claims, list):

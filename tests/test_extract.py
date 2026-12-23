@@ -118,6 +118,21 @@ def test_llm_invalid_json_degrades(tmp_path):
     assert err.type == "llm_error"
 
 
+def test_llm_empty_content_reported_explicitly(tmp_path):
+    """Reasoning models can spend the whole token budget on reasoning (real
+    DeepSeek observation 2026-12-23): empty content must be diagnosed as such,
+    not mislabeled as generic invalid JSON."""
+    parsed = parsed_fixture(tmp_path)
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    ex = LLMExtractor(cfg, client=StubLLMClient(""))
+    cands, usage, err = ex.extract(parsed, "arxiv:2502.01113", "u", existing=[])
+    assert cands == []
+    assert err is not None
+    assert err.type == "llm_error"
+    assert "empty content" in err.message
+    assert cfg.max_tokens >= 8000  # headroom for reasoning + answer
+
+
 def test_extract_claims_no_key_rules_only(tmp_path):
     parsed = parsed_fixture(tmp_path)
     res = extract_claims(
