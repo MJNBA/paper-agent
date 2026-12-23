@@ -15,6 +15,7 @@ from pathlib import Path
 from . import __version__
 from .agents.single import SingleAgent
 from .config import LLMConfig, load_limits
+from .graph import run_survey
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -46,6 +47,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_read.add_argument("--db", type=Path, default=Path(".cache/evidence.sqlite"))
     p_read.add_argument(
         "--no-llm", action="store_true", help="force rules-only extraction (baseline mode)"
+    )
+    p_survey = sub.add_parser(
+        "survey",
+        help="M3 four-role pipeline: multi-source search -> read -> synthesize -> reviewer loop",
+    )
+    p_survey.add_argument("query")
+    p_survey.add_argument("--top-k", type=int, default=None)
+    p_survey.add_argument("--out", type=Path, default=Path("outputs/paper-agent"))
+    p_survey.add_argument("--db", type=Path, default=Path(".cache/evidence.sqlite"))
+    p_survey.add_argument(
+        "--no-llm", action="store_true", help="force rules-only extraction + mechanical review"
     )
     return parser
 
@@ -112,6 +124,26 @@ def main(argv: list[str] | None = None) -> int:
         )
         if run.error is not None:
             print(f"read failed: {run.error.type}: {run.error.message}", file=sys.stderr)
+            return 2
+        return 0
+    if args.command == "survey":
+        kwargs: dict = {"out_root": args.out, "db_path": args.db, "top_k": args.top_k}
+        if args.no_llm:
+            kwargs["llm_config"] = LLMConfig(
+                provider="none", model="", base_url="", enabled=False,
+                disable_reason="--no-llm flag",
+            )
+        run = run_survey(args.query, **kwargs)
+        print(f"run_id: {run.run_id}")
+        for name, path in run.paths.items():
+            print(f"{name}: {path}")
+        print(
+            f"papers: {len(run.papers)}, claims: {len(run.claims)}, demoted: {len(run.demoted)}, "
+            f"rewrite_rounds: {run.rewrite_rounds}"
+        )
+        print(f"steps: {run.steps}, tokens_used: {run.tokens_used}, truncated: {run.truncated}")
+        if run.error is not None:
+            print(f"survey failed: {run.error.type}: {run.error.message}", file=sys.stderr)
             return 2
         return 0
     parser.print_help()
