@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/"
+      xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>ArXiv Query: search_query=all:graph AND all:retrieval</title>
+  <id>http://arxiv.org/api/query</id>
+  <updated>2026-12-23T00:00:00-05:00</updated>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <entry>
+    <id>http://arxiv.org/abs/2501.14050v2</id>
+    <updated>2025-02-01T00:00:00Z</updated>
+    <published>2025-01-23T00:00:00Z</published>
+    <title>Graph Retrieval Augmented Generation for Evidence Grounded Review</title>
+    <summary>We propose a graph-based retrieval framework. It improves citation precision on scientific questions. Experiments on two benchmarks show consistent gains.</summary>
+    <author><name>Alice Zhang</name></author>
+    <author><name>Bob Li</name></author>
+    <link href="http://arxiv.org/abs/2501.14050v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2501.14050v2" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2501.14050v1</id>
+    <updated>2025-01-23T00:00:00Z</updated>
+    <published>2025-01-23T00:00:00Z</published>
+    <title>Graph Retrieval Augmented Generation for Evidence Grounded Review (v1)</title>
+    <summary>Earlier version of the same paper. Should be removed by dedup.</summary>
+    <author><name>Alice Zhang</name></author>
+    <link href="http://arxiv.org/abs/2501.14050v1" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2501.14050v1" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2412.09999v1</id>
+    <updated>2024-12-13T00:00:00Z</updated>
+    <published>2024-12-13T00:00:00Z</published>
+    <title>Evidence Aware Literature Survey Automation</title>
+    <summary>This paper studies automated survey generation with evidence tracking. We release a benchmark of 20 topics.</summary>
+    <author><name>Carol Wang</name></author>
+    <link href="http://arxiv.org/abs/2412.09999v1" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2412.09999v1" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>

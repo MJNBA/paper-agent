@@ -1,0 +1,83 @@
+"""Strict schemas for tool inputs/outputs (manual §4: typed and validated)."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+ErrorType = Literal[
+    "invalid_input",
+    "empty_result",
+    "rate_limited",
+    "timeout",
+    "network",
+    "parse_error",
+    "http_error",
+]
+
+
+class Paper(BaseModel):
+    """Normalized paper metadata; paper_id strips the arXiv version suffix."""
+
+    paper_id: str
+    title: str
+    authors: list[str] = Field(default_factory=list)
+    year: int
+    abstract: str = ""
+    abs_url: str
+    pdf_url: str | None = None
+    primary_category: str | None = None
+    version: str | None = None
+    source: Literal["arxiv"] = "arxiv"
+
+    @field_validator("paper_id")
+    @classmethod
+    def _paper_id_prefixed(cls, v: str) -> str:
+        if not v.startswith("arxiv:"):
+            raise ValueError("paper_id must start with 'arxiv:'")
+        return v
+
+    @field_validator("title")
+    @classmethod
+    def _title_nonempty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("title must not be empty")
+        return v
+
+    @field_validator("abs_url")
+    @classmethod
+    def _abs_url_http(cls, v: str) -> str:
+        if not v.startswith(("http://", "https://")):
+            raise ValueError("abs_url must be an http(s) URL")
+        return v
+
+    @field_validator("year")
+    @classmethod
+    def _year_sane(cls, v: int) -> int:
+        if not 1900 <= v <= 2100:
+            raise ValueError("year out of range")
+        return v
+
+
+class ToolError(BaseModel):
+    """Structured failure: tools return this instead of raising (manual §7.4)."""
+
+    type: ErrorType
+    message: str
+    retryable: bool = False
+    attempts: int = 1
+
+
+class SearchResult(BaseModel):
+    """search_papers output contract."""
+
+    query: str
+    papers: list[Paper] = Field(default_factory=list)
+    total_found: int | None = None
+    error: ToolError | None = None
+    attempts: int = 1
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None

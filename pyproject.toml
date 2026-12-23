@@ -20,13 +20,20 @@ classifiers = [
 ]
 # M0 runtime is stdlib-only. Milestone deps are added with their features:
 # M1 search/LLM, M2 PDF parsing, M3 LangGraph + extra sources. See docs/plans/.
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.4,<9"]
 
 [project.scripts]
 paper-agent = "paper_agent.cli:main"
+
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
 
 [project.urls]
 Homepage = "https://github.com/MJNBA/paper-agent"

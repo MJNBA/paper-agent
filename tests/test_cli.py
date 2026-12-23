@@ -37,3 +37,73 @@ def test_info_lists_limits(capsys):
 def test_no_args_prints_help(capsys):
     assert main([]) == 0
     assert "usage" in capsys.readouterr().out.lower()
+
+
+# --- M1: search / review subcommands ---
+
+
+def _stub_agent_cls(search_result=None, run_result=None):
+    class StubSearcher:
+        def search(self, query, max_results=None):
+            return search_result
+
+    class StubAgent:
+        def __init__(self, *args, **kwargs):
+            self.searcher = StubSearcher()
+
+        def run(self, query, top_k=None):
+            return run_result
+
+    return StubAgent
+
+
+def test_search_command_ok(monkeypatch, capsys):
+    from paper_agent.tools.schemas import Paper, SearchResult
+
+    paper = Paper(
+        paper_id="arxiv:2501.14050",
+        title="Graph RAG",
+        authors=["Alice Zhang"],
+        year=2025,
+        abstract="x",
+        abs_url="https://arxiv.org/abs/2501.14050",
+    )
+    res = SearchResult(query="graph rag", papers=[paper], total_found=1)
+    monkeypatch.setattr("paper_agent.cli.SingleAgent", _stub_agent_cls(search_result=res))
+    assert main(["search", "graph rag"]) == 0
+    out = capsys.readouterr().out
+    assert "Graph RAG" in out
+    assert "https://arxiv.org/abs/2501.14050" in out
+
+
+def test_search_command_error_exit(monkeypatch, capsys):
+    from paper_agent.tools.schemas import SearchResult, ToolError
+
+    res = SearchResult(
+        query="x",
+        papers=[],
+        error=ToolError(type="rate_limited", message="busy", retryable=True),
+    )
+    monkeypatch.setattr("paper_agent.cli.SingleAgent", _stub_agent_cls(search_result=res))
+    assert main(["search", "x"]) == 2
+    assert "rate_limited" in capsys.readouterr().err
+
+
+def test_review_command(monkeypatch, capsys, tmp_path):
+    from types import SimpleNamespace
+
+    from paper_agent.tools.schemas import SearchResult
+
+    run = SimpleNamespace(
+        run_id="r1",
+        out_dir=tmp_path,
+        review_path=tmp_path / "review.md",
+        papers_path=tmp_path / "papers.jsonl",
+        trace_path=tmp_path / "trace.jsonl",
+        search=SearchResult(query="q", papers=[]),
+        review_md="# q",
+    )
+    monkeypatch.setattr("paper_agent.cli.SingleAgent", _stub_agent_cls(run_result=run))
+    assert main(["review", "graph rag", "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "review.md" in out

@@ -14,7 +14,7 @@
 | 里程碑 | 内容 | 分支 | tag | 状态 |
 |:---|:---|:---|:---|:---|
 | M0 | 脚手架、核心文档、最小 CLI | `chore/scaffold` | v0.0.1 | ✅ |
-| M1 | arXiv 检索 + 5 篇带链接短综述（单 agent） | `feat/m1-search-review` | v0.1.0 | 计划中 |
+| M1 | arXiv 检索 + 5 篇带链接短综述（单 agent） | `feat/m1-search-review` | v0.1.0 | ✅ |
 | M2 | PDF 解析 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | 计划中 |
 | M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | 计划中 |
 | M4 | ≥20 条 eval case + CI | `feat/m4-eval-trace` | v0.4.0 | 计划中 |
@@ -28,7 +28,7 @@
 git clone https://github.com/MJNBA/paper-agent.git
 cd paper-agent
 uv sync                        # 创建虚拟环境并按 uv.lock 安装锁定版本
-uv run paper-agent --version   # 输出: paper-agent 0.0.1
+uv run paper-agent --version   # 输出: paper-agent 0.1.0
 uv run pytest                  # 运行测试
 ```
 
@@ -39,7 +39,7 @@ pip install -e .
 paper-agent --version
 ```
 
-配置密钥（M1 起才需要；密钥永不进仓库）：
+配置密钥（可选；M1 无需任何密钥，LLM 增强与 LangSmith 追踪自后续里程碑起按需配置；密钥永不进仓库）：
 
 ```bash
 cp .env.example .env   # Windows: Copy-Item .env.example .env
@@ -48,14 +48,20 @@ cp .env.example .env   # Windows: Copy-Item .env.example .env
 
 ## 最小示例
 
-M0 仅提供版本与配置查询：
-
 ```bash
-paper-agent --version   # paper-agent 0.0.1
+paper-agent --version   # paper-agent 0.1.0
 paper-agent info        # 打印版本与全部运行上限/预算
+
+# M1：arXiv 检索（默认 5 篇，相关性排序、按 paper_id 去重，遵守官方 3 秒请求间隔）
+paper-agent search "graph retrieval augmented generation"
+paper-agent search "graph rag" --top-k 5 --json
+
+# M1：单 agent 短综述（每条结论附论文链接）
+paper-agent review "graph retrieval augmented generation"
+# 产出 outputs/paper-agent/<run-id>/：review.md / papers.jsonl / trace.jsonl（已被 .gitignore 忽略）
 ```
 
-M1 起将提供 `search` / `read` / `review` 等子命令，本节随里程碑更新。
+M1 综述为**抽取式**：结论取自论文摘要原句并附链接，零编造、可复现、无需 LLM 密钥；全文证据链自 M2 起提供。检索失败（空结果/限流/超时等）返回结构化错误并在综述中诚实说明，不编造论文。
 
 ## 目录结构
 
@@ -80,4 +86,5 @@ paper-agent/
 
 - 项目蓝图改自 [AgentGuide](https://github.com/adongwanai/AgentGuide) 的 [paper-agent 蓝图](https://github.com/adongwanai/AgentGuide/blob/main/projects/01-paper-agent/README.md)（CC BY 4.0）。上游仅有文档蓝图、无可运行代码；本仓库全部实现自行完成，改动点逐条记录于 [docs/blueprint.md](docs/blueprint.md)。
 - 本仓库代码以 [MIT](LICENSE) 许可开源。
+- arXiv 数据使用致谢（官方 API 条款要求）："Thank you to arXiv for use of its open access interoperability."
 - 版权与合规红线：PDF 原文不进仓库；只下载公开可访问 PDF；密钥只走 `.env`。
