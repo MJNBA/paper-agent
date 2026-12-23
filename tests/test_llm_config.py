@@ -6,7 +6,7 @@ from paper_agent.config import load_limits, load_llm_config
 def test_deepseek_default_enabled():
     cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test-123"})
     assert cfg.provider == "deepseek"
-    assert cfg.model == "deepseek-flash"
+    assert cfg.model == "deepseek-v4-pro"
     assert cfg.base_url == "https://api.deepseek.com/v1"
     assert cfg.enabled is True
     assert cfg.temperature == 0.0
