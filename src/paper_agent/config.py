@@ -24,6 +24,7 @@ class Limits:
     max_reviewer_rewrites: int = 2  # Synthesizer rewrite rounds after rejection
     search_top_k: int = 5  # M1 acceptance: stable 5 papers per query
     request_interval_s: float = 3.0  # base delay between API calls; re-check source terms in M1/M3
+    openalex_request_interval_s: float = 0.2  # OpenAlex official: max 10 req/s (docs verified 2026-12-23)
     max_retries: int = 3  # retries per request on transient failures
     run_budget_s: int = 900  # wall-clock budget per run
     run_budget_tokens: int = 200_000  # token budget per run
@@ -32,6 +33,7 @@ class Limits:
     quote_min_chars: int = 20  # reject trivially short quotes
     max_claims_per_paper: int = 15  # ingestion cap per paper
     llm_max_calls_per_paper: int = 2  # LLM gap-filling budget
+    reviewer_batch_size: int = 6  # claims per reviewer LLM call (reasoning models need small batches)
     llm_input_max_chars: int = 12_000  # LLM context truncation
     max_pdf_bytes: int = 50_000_000  # download size cap
     download_allowed_hosts: tuple[str, ...] = (

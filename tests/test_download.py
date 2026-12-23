@@ -84,6 +84,39 @@ def test_cache_reuse(tmp_path):
     assert r1.path == r2.path
 
 
+def test_cache_hit_skips_network(tmp_path):
+    calls = []
+
+    def handler(r):
+        calls.append(r)
+        return httpx.Response(200, content=PDF_BYTES)
+
+    dl, _ = make_dl(handler, tmp_path)
+    url = "https://arxiv.org/pdf/1234.5678"
+    r1 = dl.download(url)
+    assert r1.error is None and len(calls) == 1
+    r2 = dl.download(url)
+    assert r2.error is None and r2.path == r1.path
+    assert r2.cached is True
+    assert len(calls) == 1  # served from URL-indexed cache, no second request
+
+
+def test_cache_index_persists_across_instances(tmp_path):
+    def handler(r):
+        return httpx.Response(200, content=PDF_BYTES)
+
+    dl1, _ = make_dl(handler, tmp_path)
+    url = "https://arxiv.org/pdf/1234.5678"
+    r1 = dl1.download(url)
+
+    def boom(r):
+        raise AssertionError("network must not be called on a cache hit")
+
+    dl2, _ = make_dl(boom, tmp_path)  # same cache_root, fresh instance
+    r2 = dl2.download(url)
+    assert r2.error is None and r2.path == r1.path and r2.cached is True
+
+
 def test_rate_limit_retry_then_success(tmp_path):
     calls = []
 

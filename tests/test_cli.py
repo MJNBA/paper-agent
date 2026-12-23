@@ -170,3 +170,58 @@ def test_read_command_error_exit(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr("paper_agent.cli.SingleAgent", StubAgent)
     assert main(["read", "1234.5678"]) == 2
     assert "paywall" in capsys.readouterr().err
+
+
+# --- M3: survey subcommand ---
+
+
+def test_survey_command_ok(monkeypatch, capsys, tmp_path):
+    from types import SimpleNamespace
+
+    run = SimpleNamespace(
+        run_id="r4",
+        out_dir=tmp_path,
+        error=None,
+        papers=[{"paper_id": "arxiv:2502.01113"}],
+        claims=[{"claim_id": "c-1"}],
+        verdicts=[],
+        demoted=[],
+        rewrite_rounds=0,
+        steps=8,
+        tokens_used=0,
+        truncated=False,
+        paths={"review": tmp_path / "review.md", "comparison": tmp_path / "comparison.csv"},
+    )
+
+    def stub_run_survey(query, **kwargs):
+        return run
+
+    monkeypatch.setattr("paper_agent.cli.run_survey", stub_run_survey)
+    assert main(["survey", "graph rag", "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "review.md" in out
+    assert "comparison.csv" in out
+
+
+def test_survey_command_error_exit(monkeypatch, capsys, tmp_path):
+    from types import SimpleNamespace
+
+    from paper_agent.tools.schemas import ToolError
+
+    run = SimpleNamespace(
+        run_id="r5",
+        out_dir=tmp_path,
+        error=ToolError(type="empty_result", message="nothing found"),
+        papers=[],
+        claims=[],
+        verdicts=[],
+        demoted=[],
+        rewrite_rounds=0,
+        steps=1,
+        tokens_used=0,
+        truncated=False,
+        paths={},
+    )
+    monkeypatch.setattr("paper_agent.cli.run_survey", lambda q, **k: run)
+    assert main(["survey", "nothing"]) == 2
+    assert "empty_result" in capsys.readouterr().err

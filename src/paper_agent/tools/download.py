@@ -8,6 +8,7 @@ live in .cache/pdfs/<sha256>.pdf (gitignored), never in the repo.
 from __future__ import annotations
 
 import hashlib
+import json
 import time
 from pathlib import Path
 from typing import Callable
@@ -27,6 +28,7 @@ class DownloadResult(BaseModel):
     path: str | None = None
     sha256: str | None = None
     size_bytes: int | None = None
+    cached: bool = False
     error: ToolError | None = None
 
 
@@ -49,6 +51,23 @@ class PdfDownloader:
         self._monotonic = monotonic
         self.cache_root = Path(cache_root)
         self._last_request: float | None = None
+        self._index = self._load_index()
+
+    def _load_index(self) -> dict[str, str]:
+        p = self.cache_root / "url_index.json"
+        if p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                return data if isinstance(data, dict) else {}
+            except Exception:
+                return {}
+        return {}
+
+    def _save_index(self) -> None:
+        self.cache_root.mkdir(parents=True, exist_ok=True)
+        (self.cache_root / "url_index.json").write_text(
+            json.dumps(self._index, ensure_ascii=False), encoding="utf-8"
+        )
 
     def _host_allowed(self, host: str | None) -> bool:
         host = (host or "").lower()
@@ -88,6 +107,16 @@ class PdfDownloader:
                     message=f"host {parsed.hostname!r} not in public allowlist; refusing download",
                 ),
             )
+        # URL-indexed cache hit: avoid re-downloading identical content (real finding
+        # 2026-12-23: arXiv PDF throughput can drop to ~KB/s; re-downloads dominated runtime).
+        cached_digest = self._index.get(url)
+        if cached_digest:
+            cached_path = self.cache_root / f"{cached_digest}.pdf"
+            if cached_path.exists():
+                return DownloadResult(
+                    url=url, path=str(cached_path), sha256=cached_digest,
+                    size_bytes=cached_path.stat().st_size, cached=True,
+                )
         max_attempts = 1 + self.limits.max_retries
         attempt = 0
         while True:
@@ -181,4 +210,6 @@ class PdfDownloader:
             path = self.cache_root / f"{digest}.pdf"
             if not path.exists():
                 path.write_bytes(content)
+            self._index[url] = digest
+            self._save_index()
             return DownloadResult(url=url, path=str(path), sha256=digest, size_bytes=len(content))

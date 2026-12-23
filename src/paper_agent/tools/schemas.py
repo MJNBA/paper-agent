@@ -34,13 +34,17 @@ class Paper(BaseModel):
     pdf_url: str | None = None
     primary_category: str | None = None
     version: str | None = None
-    source: Literal["arxiv"] = "arxiv"
+    source: Literal["arxiv", "openalex", "merged"] = "arxiv"
+    # M3: cross-source metadata
+    doi: str | None = None
+    cited_by_count: int | None = None
+    sources: list[str] = Field(default_factory=lambda: ["arxiv"])
 
     @field_validator("paper_id")
     @classmethod
     def _paper_id_prefixed(cls, v: str) -> str:
-        if not v.startswith("arxiv:"):
-            raise ValueError("paper_id must start with 'arxiv:'")
+        if not v.startswith(("arxiv:", "openalex:")):
+            raise ValueError("paper_id must start with 'arxiv:' or 'openalex:'")
         return v
 
     @field_validator("title")
@@ -82,6 +86,7 @@ class SearchResult(BaseModel):
     total_found: int | None = None
     error: ToolError | None = None
     attempts: int = 1
+    source_errors: dict[str, ToolError] = Field(default_factory=dict)  # M3 partial failures
 
     @property
     def ok(self) -> bool:
@@ -136,3 +141,16 @@ class GateOutput(BaseModel):
     accepted: list[Claim] = Field(default_factory=list)
     rejected: list[RejectedClaim] = Field(default_factory=list)
     corrections: list[dict] = Field(default_factory=list)
+
+
+# --- M3: Reviewer verdict contract (manual §3.4) ---
+
+
+class Verdict(BaseModel):
+    claim_id: str
+    verdict: Literal["supported", "unsupported", "insufficient_evidence"]
+    reason: str
+    action: Literal["pass", "revise", "drop"]
+    reviewer: str
+    semantic_checked: bool = False
+    round: int = 0

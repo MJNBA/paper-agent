@@ -16,7 +16,7 @@
 | M0 | 脚手架、核心文档、最小 CLI | `chore/scaffold` | v0.0.1 | ✅ |
 | M1 | arXiv 检索 + 5 篇带链接短综述（单 agent） | `feat/m1-search-review` | v0.1.0 | ✅ |
 | M2 | PDF 解析 + 混合证据链 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | ✅ |
-| M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | 计划中 |
+| M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | ✅ |
 | M4 | ≥20 条 eval case + CI | `feat/m4-eval-trace` | v0.4.0 | 计划中 |
 | M5 | 可复现 README + 失败复盘 + 交付 | `chore/m5-docs-resume` | v1.0.0 | 计划中 |
 
@@ -28,7 +28,7 @@
 git clone https://github.com/MJNBA/paper-agent.git
 cd paper-agent
 uv sync                        # 创建虚拟环境并按 uv.lock 安装锁定版本
-uv run paper-agent --version   # 输出: paper-agent 0.2.0
+uv run paper-agent --version   # 输出: paper-agent 0.3.0
 uv run pytest                  # 运行测试
 ```
 
@@ -53,7 +53,7 @@ cp .env.example .env   # Windows: Copy-Item .env.example .env
 ## 最小示例
 
 ```bash
-paper-agent --version   # paper-agent 0.2.0
+paper-agent --version   # paper-agent 0.3.0
 paper-agent info        # 打印版本与全部运行上限/预算
 
 # M1：arXiv 检索（默认 5 篇，相关性排序、按 paper_id 去重，遵守官方 3 秒请求间隔）
@@ -70,19 +70,27 @@ paper-agent read 2502.01113 --no-llm     # 纯规则基线模式，无需密钥
 # 流水线：download_pdf → parse_pdf → 混合抽取(规则打底+LLM补盲) → 机械校验门 → SQLite+JSONL
 # 产出 outputs/paper-agent/<run-id>/：evidence.jsonl / rejected.jsonl / trace.jsonl
 # PDF 只缓存于 .cache/pdfs/<sha256>.pdf（gitignored），仓库只留 URL/hash/短 quote
+
+# M3：多源检索 + 四角色协作综述（LangGraph；配置 LLM 后 Reviewer 语义校验生效）
+paper-agent survey "graph retrieval augmented generation" --top-k 3
+paper-agent survey "graph rag" --no-llm   # 纯规则模式，无需密钥
+# 产出 review.md / comparison.csv / papers.bib / evidence.jsonl / papers.jsonl / review_report.jsonl / trace.jsonl
 ```
 
 M1 综述为**抽取式**：结论取自论文摘要原句并附链接，零编造、可复现、无需 LLM 密钥；全文证据链自 M2 起提供。检索失败（空结果/限流/超时等）返回结构化错误并在综述中诚实说明，不编造论文。
 
 M2 精读为**规则+LLM 混合抽取**：规则先行，LLM（默认 DeepSeek `deepseek-flash`，temperature=0）只补规则盲区；所有候选必须通过统一机械校验门（quote 必须是所标页解析文本的规范化子串、长度/章节/置信度/去重六查）才能入库，拒绝项写 `rejected.jsonl` 留痕。**边界声明**：校验门消灭的是*伪造证据*（编造 quote/页码），不能消灭*断章取义*（quote 真实但不支持结论）——后者由 M3 Reviewer 与 citation_precision 评测负责。付费墙（401/402/403）一律拒绝下载；扫描件/损坏 PDF 诚实报 `parse_error`，不硬抽。
 
+M3 综述为**多源 + 四角色协作**：`survey` 用 LangGraph 编排 Searcher / Reader / Synthesizer / Reviewer。arXiv + OpenAlex 双源去重（arXiv id > DOI > 标题+年份）与引用扩展（深度≤2）；确定性对比表（metric 行数据集不同标 `not_comparable`，不跨任务硬比较）+ BibTeX；Reviewer 机械预检 + LLM 语义校验（分批调用，LLM 失败降级机械-only 而不误降级），打回≤2 轮，仍不通过→降级"证据不足"入局限章节；预算护栏（工具调用/token/墙钟/重写轮数）超限留痕。Synthesizer 为确定性合成，语义质量检查点在 Reviewer。**已知局限**：双栏 PDF 版面解析可能产生跨列拼接句，由 Reviewer 语义识别并降级（列感知解析列入 M4）。
+
 ## 目录结构
 
 ```text
 paper-agent/
 ├── docs/            blueprint(出处与改动) / acceptance(验收) / architecture(架构) / plans(里程碑计划)
-├── src/paper_agent/ config(上限与预算) / tools(七个工具) / agents(四角色) / store(证据库) / cli
+├── src/paper_agent/ config(上限与预算) / tools(工具集) / agents(四角色) / graph(LangGraph编排) / store(证据库) / cli
 ├── evals/           cases.jsonl 与评测报告（M2 雏形，M4 补齐 ≥20 条）
+├── scripts/         验收与对照实验脚本（acceptance_m1/m2、experiment_m3）
 ├── tests/           pytest
 └── outputs/         运行输出（仅保留一份脱敏样例 run，其余被 .gitignore 忽略）
 ```
@@ -93,6 +101,7 @@ paper-agent/
 - [docs/acceptance.md](docs/acceptance.md)：六条完成标准与里程碑验收门槛
 - [docs/architecture.md](docs/architecture.md)：四角色划分、编排拓扑与交接契约
 - [docs/plans/](docs/plans/)：每个里程碑一份计划（先写计划再实现）
+- [docs/experiments/m3_compare.md](docs/experiments/m3_compare.md)：M3 单 agent vs 四角色对照实验（真实数据与诚实解读）
 - [CONTRIBUTING.md](CONTRIBUTING.md)：开发流程与插件安装
 
 ## 致谢与许可

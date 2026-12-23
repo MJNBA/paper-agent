@@ -2,6 +2,7 @@
 
 from pdf_helpers import make_pdf
 
+from paper_agent import __version__
 from paper_agent.config import load_limits
 from paper_agent.tools.gate import apply_gate
 from paper_agent.tools.parse import parse_pdf
@@ -75,7 +76,7 @@ def test_llm_confidence_medium_with_model(tmp_path):
         limits=load_limits(env={}),
     )
     assert out.accepted[0].confidence == "medium"
-    assert out.accepted[0].extracted_by == "reader-llm:deepseek-flash@v0.2.0"
+    assert out.accepted[0].extracted_by == f"reader-llm:deepseek-flash@v{__version__}"
 
 
 def test_short_quote_rejected(tmp_path):
