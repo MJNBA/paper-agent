@@ -22,7 +22,10 @@ classifiers = [
 # M1 search/LLM, M2 PDF parsing, M3 LangGraph + extra sources. See docs/plans/.
 dependencies = [
     "httpx>=0.29.0",
+    "openai>=3.74.1",
     "pydantic>=2.14.4",
+    "pymupdf>=1.28.2",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
