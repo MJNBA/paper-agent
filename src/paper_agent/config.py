@@ -24,6 +24,7 @@ class Limits:
     max_reviewer_rewrites: int = 2  # Synthesizer rewrite rounds after rejection
     search_top_k: int = 5  # M1 acceptance: stable 5 papers per query
     request_interval_s: float = 3.0  # base delay between API calls; re-check source terms in M1/M3
+    openalex_request_interval_s: float = 0.2  # OpenAlex official: max 10 req/s (docs verified 2026-12-23)
     max_retries: int = 3  # retries per request on transient failures
     run_budget_s: int = 900  # wall-clock budget per run
     run_budget_tokens: int = 200_000  # token budget per run
