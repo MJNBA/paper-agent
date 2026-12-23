@@ -113,6 +113,21 @@ class EvidenceStore:
         self._conn.commit()
         return inserted
 
+    def add_verdicts(self, verdicts: list) -> int:
+        """M3 Reviewer verdicts; latest verdict per (claim_id, reviewer) wins."""
+        n = 0
+        for v in verdicts:
+            cur = self._conn.execute(
+                """
+                INSERT OR REPLACE INTO verdicts(claim_id, verdict, reason, action, reviewer, added_at)
+                VALUES(?,?,?,?,?,?)
+                """,
+                (v.claim_id, v.verdict, v.reason, v.action, v.reviewer, _now()),
+            )
+            n += cur.rowcount
+        self._conn.commit()
+        return n
+
     def get_claims(self, paper_id: str | None = None) -> list[Claim]:
         query = (
             "SELECT claim_id, paper_id, claim_type, text, url, page, section, quote, "
