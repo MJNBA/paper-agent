@@ -1,4 +1,4 @@
-# 评测摘要（eval_summary） v0.3.0
+# 评测摘要（eval_summary） v0.4.0
 
 - 用例总数：25，通过：25
 - 引用判分口径：**semantic**（semantic=LLM 语义判定；mechanical=机械可定位下界，无 Key 降级）
@@ -11,8 +11,8 @@
 | citation_precision | 1.0 |
 | coverage_score | 0.8 |
 | hallucination_rate | 0.0 |
-| avg_cost | 146.6 |
-| avg_latency | 0.7062 |
+| avg_cost | 181.28 |
+| avg_latency | 1.2944 |
 | avg_steps | 1.4 |
 
 ## 五类用例分布
