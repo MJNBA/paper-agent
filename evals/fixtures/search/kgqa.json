@@ -1,0 +1,125 @@
+{
+  "query": "knowledge graph question answering",
+  "papers": [
+    {
+      "paper_id": "openalex:W4385572149",
+      "title": "Knowledge-Augmented Language Model Prompting for Zero-Shot Knowledge Graph Question Answering",
+      "authors": [
+        "Jinheon Baek",
+        "Alham Fikri Aji",
+        "Amir Saffari"
+      ],
+      "year": 2023,
+      "abstract": "Large Language Models (LLMs) are capable of performing zero-shot closed-book question answering tasks, based on their internal knowledge stored in parameters during pre-training. However, such internalized knowledge might be insufficient and incorrect, which could lead LLMs to generate factually wrong answers. Furthermore, fine-tuning LLMs to update their knowledge is expensive. To this end, we propose to augment the knowledge directly in the input of LLMs. Specifically, we first retrieve the relevant facts to the input question from the knowledge graph based on semantic similarities between the question and its associated facts. After that, we prepend the retrieved facts to the input question in the form of the prompt, which is then forwarded to LLMs to generate the answer. Our framework, Knowledge-Augmented language model PromptING (KAPING), requires no model training, thus completely zero-shot. We validate the performance of our KAPING framework on the knowledge graph question answering task, that aims to answer the user’s question based on facts over a knowledge graph, on which ours outperforms relevant zero-shot baselines by up to 48% in average, across multiple LLMs of various sizes.",
+      "abs_url": "https://doi.org/10.18653/v1/2023.nlrse-1.7",
+      "pdf_url": "https://aclanthology.org/2023.nlrse-1.7.pdf",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.18653/v1/2023.nlrse-1.7",
+      "cited_by_count": 447,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2311.02956",
+      "title": "In-Context Learning for Knowledge Base Question Answering for Unmanned Systems based on Large Language Models",
+      "authors": [
+        "Yunlong Chen",
+        "Yaming Zhang",
+        "Jianfei Yu",
+        "Li Yang",
+        "Rui Xia"
+      ],
+      "year": 2023,
+      "abstract": "Knowledge Base Question Answering (KBQA) aims to answer factoid questions based on knowledge bases. However, generating the most appropriate knowledge base query code based on Natural Language Questions (NLQ) poses a significant challenge in KBQA. In this work, we focus on the CCKS2023 Competition of Question Answering with Knowledge Graph Inference for Unmanned Systems. Inspired by the recent success of large language models (LLMs) like ChatGPT and GPT-3 in many QA tasks, we propose a ChatGPT-based Cypher Query Language (CQL) generation framework to generate the most appropriate CQL based on the given NLQ. Our generative framework contains six parts: an auxiliary model predicting the syntax-related information of CQL based on the given NLQ, a proper noun matcher extracting proper nouns from the given NLQ, a demonstration example selector retrieving similar examples of the input sample, a prompt constructor designing the input template of ChatGPT, a ChatGPT-based generation model generating the CQL, and an ensemble model to obtain the final answers from diversified outputs. With our ChatGPT-based CQL generation framework, we achieved the second place in the CCKS 2023 Question Answering with Knowledge Graph Inference for Unmanned Systems competition, achieving an F1-score of 0.92676.",
+      "abs_url": "https://arxiv.org/abs/2311.02956v1",
+      "pdf_url": "https://arxiv.org/pdf/2311.02956v1",
+      "primary_category": "cs.CL",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "openalex:W4367047153",
+      "title": "Knowledge Graph Question Answering with Ambiguous Query",
+      "authors": [
+        "Lihui Liu",
+        "Yuzhong Chen",
+        "Mahashweta Das",
+        "Hao Yang",
+        "Hanghang Tong"
+      ],
+      "year": 2023,
+      "abstract": "Knowledge graph question answering aims to identify answers of the query according to the facts in the knowledge graph. In the vast majority of the existing works, the input queries are considered perfect and can precisely express the user’s query intention. However, in reality, input queries might be ambiguous and elusive which only contain a limited amount of information. Directly answering these ambiguous queries may yield unwanted answers and deteriorate user experience. In this paper, we propose PReFNet which focuses on answering ambiguous queries with pseudo relevance feedback on knowledge graphs. In order to leverage the hidden (pseudo) relevance information existed in the results that are initially returned from a given query, PReFNet treats the top-k returned candidate answers as a set of most relevant answers, and uses variational Bayesian inference to infer user’s query intention. To boost the quality of the inferred queries, a neighborhood embedding based VGAE model is used to prune inferior inferred queries. The inferred high quality queries will be returned to the users to help them search with ease. Moreover, all the high-quality candidate nodes will be re-ranked according to the inferred queries. The experiment results show that our proposed method can recommend high-quality query graphs to users and improve the question answering accuracy.",
+      "abs_url": "https://doi.org/10.1145/3543507.3583316",
+      "pdf_url": "https://dl.acm.org/doi/pdf/10.1145/3543507.3583316",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.1145/3543507.3583316",
+      "cited_by_count": 55,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2406.06621",
+      "title": "LinkQ: An LLM-Assisted Visual Interface for Knowledge Graph Question-Answering",
+      "authors": [
+        "Harry Li",
+        "Gabriel Appleby",
+        "Ashley Suh"
+      ],
+      "year": 2024,
+      "abstract": "We present LinkQ, a system that leverages a large language model (LLM) to facilitate knowledge graph (KG) query construction through natural language question-answering. Traditional approaches often require detailed knowledge of a graph querying language, limiting the ability for users -- even experts -- to acquire valuable insights from KGs. LinkQ simplifies this process by implementing a multistep protocol in which the LLM interprets a user's question, then systematically converts it into a well-formed query. LinkQ helps users iteratively refine any open-ended questions into precise ones, supporting both targeted and exploratory analysis. Further, LinkQ guards against the LLM hallucinating outputs by ensuring users' questions are only ever answered from ground truth KG data. We demonstrate the efficacy of LinkQ through a qualitative study with five KG practitioners. Our results indicate that practitioners find LinkQ effective for KG question-answering, and desire future LLM-assisted exploratory data analysis systems.",
+      "abs_url": "https://arxiv.org/abs/2406.06621v2",
+      "pdf_url": "https://arxiv.org/pdf/2406.06621v2",
+      "primary_category": "cs.CL",
+      "version": "v2",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "openalex:W4281615352",
+      "title": "Temporal knowledge graph question answering via subgraph reasoning",
+      "authors": [
+        "Ziyang Chen",
+        "Xiang Hui Zhao",
+        "Jinzhi Liao",
+        "Xinyi Li",
+        "Evangelos Kanoulas"
+      ],
+      "year": 2022,
+      "abstract": "Knowledge graph question answering (KGQA) has recently received a lot of attention and many innovative methods have been proposed in this area, but few have been developed for temporal KGQA. Most of the existing temporal KGQA methods focus on semantic or temporal level matching and lack the ability to reason about time constraints. In this paper we propose a subgraph-based model for answering complex questions over temporal knowledge graphs (TKG), inspired by human cognition. Our method, called SubGraph Temporal Reasoning ( SubGTR ), consists of three main modules: implicit knowledge extraction, relevant facts search, and subgraph logic reasoning. First, the question is reformulated using background knowledge stored in the temporal knowledge graph to acquire explicit time constraints. Then, the TKG is being searched to identify relevant entities and obtain an initial scoring of them. Finally the time constraints are quantified and applied using temporal logic to reach to the final answer. To evaluate our model we experiment against temporal QA benchmarks. We observe that existing benchmarks contain many pseudo-temporal questions, and we propose Complex-CronQuestions , which a filtered version of CronQuestions and which can better demonstrate the model’s inference ability for complex temporal questions. Experimental results show that SubGTR achieves state-of-the-art performance on both CronQuestions and Complex-CronQuestions . Moreover, our model shows better performance in handling the entity cold-start problem compared to existing temporal KGQA methods.",
+      "abs_url": "https://doi.org/10.1016/j.knosys.2022.109134",
+      "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0950705122005603/pdf",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.1016/j.knosys.2022.109134",
+      "cited_by_count": 90,
+      "sources": [
+        "openalex"
+      ]
+    }
+  ],
+  "total_found": null,
+  "error": null,
+  "attempts": 1,
+  "source_errors": {},
+  "_provenance": {
+    "query": "knowledge graph question answering",
+    "recorded_utc": "2026-12-23T16:05:39.751856+00:00",
+    "source": "live MultiSourceSearcher (arXiv+OpenAlex)"
+  }
+}

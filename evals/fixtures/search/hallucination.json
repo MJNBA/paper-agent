@@ -1,0 +1,125 @@
+{
+  "query": "retrieval grounding reduce hallucination",
+  "papers": [
+    {
+      "paper_id": "arxiv:2104.07567",
+      "title": "Retrieval Augmentation Reduces Hallucination in Conversation",
+      "authors": [
+        "Kurt Shuster",
+        "Spencer Poff",
+        "Moya Chen",
+        "Douwe Kiela",
+        "Jason Weston"
+      ],
+      "year": 2021,
+      "abstract": "Despite showing increasingly human-like conversational abilities, state-of-the-art dialogue models often suffer from factual incorrectness and hallucination of knowledge (Roller et al., 2020). In this work we explore the use of neural-retrieval-in-the-loop architectures - recently shown to be effective in open-domain QA (Lewis et al., 2020b; Izacard and Grave, 2020) - for knowledge-grounded dialogue, a task that is arguably more challenging as it requires querying based on complex multi-turn dialogue context and generating conversationally coherent responses. We study various types of architectures with multiple components - retrievers, rankers, and encoder-decoders - with the goal of maximizing knowledgeability while retaining conversational ability. We demonstrate that our best models obtain state-of-the-art performance on two knowledge-grounded conversational tasks. The models exhibit open-domain conversational capabilities, generalize effectively to scenarios not within the training data, and, as verified by human evaluations, substantially reduce the well-known problem of knowledge hallucination in state-of-the-art chatbots.",
+      "abs_url": "https://arxiv.org/abs/2104.07567v1",
+      "pdf_url": "https://arxiv.org/pdf/2104.07567v1",
+      "primary_category": "cs.CL",
+      "version": "v1",
+      "source": "merged",
+      "doi": "10.18653/v1/2021.findings-emnlp.320",
+      "cited_by_count": 1343,
+      "sources": [
+        "arxiv",
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2504.05324",
+      "title": "Hybrid Retrieval for Hallucination Mitigation in Large Language Models: A Comparative Analysis",
+      "authors": [
+        "Chandana Sree Mala",
+        "Gizem Gezici",
+        "Fosca Giannotti"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) excel in language comprehension and generation but are prone to hallucinations, producing factually incorrect or unsupported outputs. Retrieval Augmented Generation (RAG) systems address this issue by grounding LLM responses with external knowledge. This study evaluates the relationship between retriever effectiveness and hallucination reduction in LLMs using three retrieval approaches: sparse retrieval based on BM25 keyword search, dense retrieval using semantic search with Sentence Transformers, and a proposed hybrid retrieval module. The hybrid module incorporates query expansion and combines the results of sparse and dense retrievers through a dynamically weighted Reciprocal Rank Fusion score. Using the HaluBench dataset, a benchmark for hallucinations in question answering tasks, we assess retrieval performance with metrics such as mean average precision and normalised discounted cumulative gain, focusing on the relevance of the top three retrieved documents. Results show that the hybrid retriever achieves better relevance scores, outperforming both sparse and dense retrievers. Further evaluation of LLM-generated answers against ground truth using metrics such as accuracy, hallucination rate, and rejection rate reveals that the hybrid retriever achieves the highest accuracy on fails, the lowest hallucination rate, and the lowest rejection rate. These findings highlight the hybrid retriever's ability to enhance retrieval relevance, reduce hallucination rates, and improve LLM reliability, emphasising the importance of advanced retrieval techniques in mitigating hallucinations and improving response accuracy.",
+      "abs_url": "https://arxiv.org/abs/2504.05324v1",
+      "pdf_url": "https://arxiv.org/pdf/2504.05324v1",
+      "primary_category": "cs.IR",
+      "version": "v1",
+      "source": "merged",
+      "doi": "10.48550/arxiv.2504.05324",
+      "cited_by_count": 30,
+      "sources": [
+        "arxiv",
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2611.34427",
+      "title": "Mitigating Hallucinations in Medical Question Answering on ESC Cardiology Guidelines: Evaluation and Retrieval Optimization",
+      "authors": [
+        "Ilkin Masimov",
+        "Rufana Baghirli",
+        "Muhammad Rashid"
+      ],
+      "year": 2026,
+      "abstract": "Background: Large language models produce hallucinations in medical question answering (QA). Verify-and-revise pipelines that check atomic claims against retrieved guideline evidence are a standard mitigation, but evaluations almost universally treat the verifier's output as ground truth, an assumption rarely tested. Objective: To measure, claim by claim against human judgement, how such a pipeline fails in a guideline-grounded clinical setting. Methods: We built a dataset of 160 questions (100 patient vignettes from 89 de-identified cases, 60 fact-based) over four recent ESC cardiology guidelines, all approved by a practising internist, and a retrieval corpus of 627 hand-verified guideline records at two chunk granularities. A five-stage pipeline was run under four retrieval configurations and three independent runs (1920 arm-runs); all 606 first-pass refuted claims were manually audited, an independent judge re-judged 906 decisions, and the expert blindly reviewed 100 accepted claims. Results: Only 44.7-50.6% of flagged claims were true hallucinations. Correction loops converged in 85.2-95.1% of cases, yet 35% of genuine final errors were introduced by correction. Single-run true-hallucination recall was 35.6-41.2%, the three-run union 71-80%; verifier agreement was moderate (kappa = 0.505). The blind probe estimated the accepted-claim miss rate at 3.2% (95% CI 0.7-6.7%). Final genuine-error rate: 1.7% of answers. Conclusion: Claim-level verification reduces hallucinated content by an order of magnitude, but verifier reliability, not generation, is the limiting factor and must be measured, not assumed.",
+      "abs_url": "https://arxiv.org/abs/2611.34427v1",
+      "pdf_url": "https://arxiv.org/pdf/2611.34427v1",
+      "primary_category": "cs.CL",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "openalex:W4411065983",
+      "title": "Retrieval-Augmented Generation and Hallucination in Large Language Models: A Scholarly Overview",
+      "authors": [
+        "Sagar Gupta"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) have revolutionized natural language processing tasks, yet they often suffer from \"hallucination” the confident generation of factually incorrect information. Retrieval-Augmented Generation (RAG) has emerged as a promising technique to mitigate hallucinations by grounding model responses in external documents. This article explores the underlying causes of hallucinations in LLMs, the mechanisms and architectures of RAG systems, their effectiveness in reducing hallucinations, and ongoing challenges. We conclude with a discussion of future directions for integrating retrieval mechanisms more seamlessly into generative architecture.",
+      "abs_url": "https://doi.org/10.36347/sjet.2025.v13i05.003",
+      "pdf_url": "https://saspublishers.com/article/22183/download/",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.36347/sjet.2025.v13i05.003",
+      "cited_by_count": 16,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "openalex:W4385570284",
+      "title": "RHO: Reducing Hallucination in Open-domain Dialogues with Knowledge Grounding",
+      "authors": [
+        "Ziwei Ji",
+        "Zihan Liu",
+        "Nayeon Lee",
+        "Tiezheng Yu",
+        "Bryan Wilie",
+        "Min Zeng",
+        "Pascale Fung"
+      ],
+      "year": 2023,
+      "abstract": "Dialogue systems can leverage large pre-trained language models and knowledge to generate fluent and informative responses. However, these models are still prone to produce hallucinated responses not supported by the input source, which greatly hinders their application. The heterogeneity between external knowledge and dialogue context challenges representation learning and source integration, which further contributes to unfaithfulness. To handle this challenge and generate more faithful responses, this paper presents RHO (ρ) utilizing the representations of linked entities and relation predicates from a knowledge graph (KG). We propose (1) local knowledge grounding to combine textual embeddings with the corresponding KG embeddings; and (2) global knowledge grounding to equip RHO with multi-hop reasoning abilities via the attention mechanism. In addition, we devise a response re-ranking technique based on walks over KG sub-graphs for better conversational reasoning. Experimental results on OpenDialKG (Moon et al., 2019) show that our approach significantly outperforms state-of-the-art methods on both automatic and human evaluation by a large margin, especially in hallucination reduction (17.54% in FeQA (Durmus et al., 2020)).",
+      "abs_url": "https://doi.org/10.18653/v1/2023.findings-acl.275",
+      "pdf_url": "https://aclanthology.org/2023.findings-acl.275.pdf",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.18653/v1/2023.findings-acl.275",
+      "cited_by_count": 100,
+      "sources": [
+        "openalex"
+      ]
+    }
+  ],
+  "total_found": null,
+  "error": null,
+  "attempts": 1,
+  "source_errors": {},
+  "_provenance": {
+    "query": "retrieval grounding reduce hallucination",
+    "recorded_utc": "2026-12-23T16:06:18.280669+00:00",
+    "source": "live MultiSourceSearcher (arXiv+OpenAlex)"
+  }
+}

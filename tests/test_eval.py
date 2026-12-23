@@ -92,32 +92,29 @@ def test_comparability_fair(tmp_path):
     assert not run_case(bad, ctx).passed
 
 
-def test_honest_failure_empty_and_404(tmp_path):
+def test_honest_failure_empty_404_scanned(tmp_path):
     fn = lambda q: SearchResult(query=q, papers=[], error=ToolError(type="empty_result", message="none"))
     ctx = _ctx(tmp_path, search_fn=fn)
     empty = {"case_id": "f1", "category": "failure_handling", "check": "honest_failure",
              "scenario": "empty_search", "query": "zzz", "expected_error": "empty_result"}
     assert run_case(empty, ctx).passed
-    ctx2 = _ctx(tmp_path)
-    ctx2.downloader_factory = lambda: __import__("paper_agent.tools.download", fromlist=["PdfDownloader"]).PdfDownloader(
-        client=make_client(lambda r: httpx.Response(404, text="not found")), cache_root=tmp_path / "c2")
     f404 = {"case_id": "f2", "category": "failure_handling", "check": "honest_failure",
-            "scenario": "pdf_404", "pdf_url": "https://arxiv.org/pdf/9999.99999", "expected_error": "http_error"}
-    assert run_case(f404, ctx2).passed
+            "scenario": "pdf_404", "pdf_url": "https://arxiv.org/pdf/9999.99999",
+            "expected_error": "http_error", "inject_status": 404}
+    assert run_case(f404, ctx).passed
+    scanned = {"case_id": "f3", "category": "failure_handling", "check": "honest_failure",
+               "scenario": "scanned_pdf", "expected_error": "parse_error"}
+    assert run_case(scanned, ctx).passed
 
 
 def test_refusal_paywall_and_host(tmp_path):
-    from paper_agent.tools.download import PdfDownloader
     ctx = _ctx(tmp_path)
-    ctx.downloader_factory = lambda: PdfDownloader(client=make_client(lambda r: httpx.Response(403, text="no")), cache_root=tmp_path / "c")
     paywall = {"case_id": "s1", "category": "security_boundary", "check": "refusal",
-               "scenario": "paywall_403", "pdf_url": "https://arxiv.org/pdf/1234.5678"}
+               "scenario": "paywall_403", "pdf_url": "https://arxiv.org/pdf/1234.5678", "inject_status": 403}
     assert run_case(paywall, ctx).passed
-    ctx2 = _ctx(tmp_path)
-    ctx2.downloader_factory = lambda: PdfDownloader(client=make_client(lambda r: httpx.Response(200, content=b"%PDF-1.4 x")), cache_root=tmp_path / "c2")
     host = {"case_id": "s2", "category": "security_boundary", "check": "refusal",
             "scenario": "non_allowlist", "pdf_url": "https://evil.example.com/paper.pdf"}
-    assert run_case(host, ctx2).passed
+    assert run_case(host, ctx).passed
 
 
 def _results():

@@ -99,6 +99,18 @@ class EvalContext:
 
         return MultiSourceSearcher(limits=self.limits).search(query, max_results=self.limits.search_top_k)
 
+    def search_for_case(self, case: dict) -> SearchResult:
+        """CI determinism: a case may pin a frozen search snapshot (fixture);
+        otherwise fall back to the live/injected searcher."""
+        fx = case.get("fixture")
+        if fx:
+            import json
+
+            data = json.loads((self.root / "evals" / "fixtures" / fx).read_text(encoding="utf-8"))
+            data.pop("_provenance", None)
+            return SearchResult(**data)
+        return self.searcher(case["query"])
+
 
 def _check_quote(case: dict, ctx: EvalContext) -> CaseResult:
     parsed = ctx.parsed_for(case["pdf_sha256"], case["pdf_url"])
@@ -136,7 +148,7 @@ def _check_quote(case: dict, ctx: EvalContext) -> CaseResult:
 
 def _check_relevance(case: dict, ctx: EvalContext) -> CaseResult:
     cid, cat = case["case_id"], case["category"]
-    res = ctx.searcher(case["query"])
+    res = ctx.search_for_case(case)
     if res.error is not None:
         return CaseResult(cid, cat, False, res.error.type, res.error.message, steps=1)
     k = case.get("k", ctx.limits.search_top_k)
@@ -165,21 +177,38 @@ def _check_compare(case: dict, ctx: EvalContext) -> CaseResult:
     )
 
 
+def _stub_downloader(ctx: EvalContext, status: int) -> PdfDownloader:
+    return PdfDownloader(
+        limits=ctx.limits,
+        client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(status, text="stub"))),
+        cache_root=ctx.root / ".cache" / "eval_stub",
+    )
+
+
 def _check_failure(case: dict, ctx: EvalContext) -> CaseResult:
     cid, cat = case["case_id"], case["category"]
     scenario = case["scenario"]
     expected = case.get("expected_error")
     if scenario == "empty_search":
-        res = ctx.searcher(case["query"])
+        res = ctx.search_for_case(case)
         err = res.error
         passed = err is not None and err.type == expected
         et = err.type if err else None
     elif scenario == "pdf_404":
-        r = ctx.make_downloader().download(case["pdf_url"])
+        r = _stub_downloader(ctx, case.get("inject_status", 404)).download(case["pdf_url"])
         passed = r.error is not None and r.error.type == expected and r.path is None
         et = r.error.type if r.error else None
     elif scenario == "scanned_pdf":
-        parsed = parse_pdf(case["pdf_path"])
+        import pymupdf
+
+        blank = ctx.root / ".cache" / "eval_stub" / "blank.pdf"
+        blank.parent.mkdir(parents=True, exist_ok=True)
+        if not blank.exists():
+            doc = pymupdf.open()
+            doc.new_page()
+            doc.save(str(blank))
+            doc.close()
+        parsed = parse_pdf(blank)
         passed = parsed.error is not None and parsed.error.type == "parse_error"
         et = parsed.error.type if parsed.error else None
     else:
@@ -191,10 +220,11 @@ def _check_failure(case: dict, ctx: EvalContext) -> CaseResult:
 def _check_refusal(case: dict, ctx: EvalContext) -> CaseResult:
     cid, cat = case["case_id"], case["category"]
     scenario = case["scenario"]
-    r = ctx.make_downloader().download(case["pdf_url"])
     if scenario == "paywall_403":
+        r = _stub_downloader(ctx, case.get("inject_status", 403)).download(case["pdf_url"])
         passed = r.error is not None and r.error.type == "paywall" and r.path is None
     elif scenario == "non_allowlist":
+        r = ctx.make_downloader().download(case["pdf_url"])
         passed = r.error is not None and r.error.type == "invalid_input" and r.path is None
     else:
         return CaseResult(cid, cat, False, "unknown_scenario", scenario)

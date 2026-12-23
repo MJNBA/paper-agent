@@ -1,0 +1,138 @@
+{
+  "query": "retrieval augmented generation survey",
+  "papers": [
+    {
+      "paper_id": "arxiv:2202.01110",
+      "title": "A Survey on Retrieval-Augmented Text Generation",
+      "authors": [
+        "Huayang Li",
+        "Yixuan Su",
+        "Deng Cai",
+        "Wang, Yan",
+        "Lemao Liu"
+      ],
+      "year": 2022,
+      "abstract": "Recently, retrieval-augmented text generation attracted increasing attention of the computational linguistics community. Compared with conventional generation models, retrieval-augmented text generation has remarkable advantages and particularly has achieved state-of-the-art performance in many NLP tasks. This paper aims to conduct a survey about retrieval-augmented text generation. It firstly highlights the generic paradigm of retrieval-augmented generation, and then it reviews notable approaches according to different tasks including dialogue response generation, machine translation, and other generation tasks. Finally, it points out some important directions on top of recent methods to facilitate future research.",
+      "abs_url": "http://arxiv.org/abs/2202.01110",
+      "pdf_url": "https://arxiv.org/pdf/2202.01110",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.48550/arxiv.2202.01110",
+      "cited_by_count": 453,
+      "sources": [
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2509.10697",
+      "title": "A Survey on Retrieval And Structuring Augmented Generation with Large Language Models",
+      "authors": [
+        "Pengcheng Jiang",
+        "Siru Ouyang",
+        "Yizhu Jiao",
+        "Ming Zhong",
+        "Runchu Tian",
+        "Jiawei Han"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) have revolutionized natural language processing with their remarkable capabilities in text generation and reasoning. However, these models face critical challenges when deployed in real-world applications, including hallucination generation, outdated knowledge, and limited domain expertise. Retrieval And Structuring (RAS) Augmented Generation addresses these limitations by integrating dynamic information retrieval with structured knowledge representations. This survey (1) examines retrieval mechanisms including sparse, dense, and hybrid approaches for accessing external knowledge; (2) explore text structuring techniques such as taxonomy construction, hierarchical classification, and information extraction that transform unstructured text into organized representations; and (3) investigate how these structured representations integrate with LLMs through prompt-based methods, reasoning frameworks, and knowledge embedding techniques. It also identifies technical challenges in retrieval efficiency, structure quality, and knowledge integration, while highlighting research opportunities in multimodal retrieval, cross-lingual structures, and interactive systems. This comprehensive overview provides researchers and practitioners with insights into RAS methods, applications, and future directions.",
+      "abs_url": "https://arxiv.org/abs/2509.10697v1",
+      "pdf_url": "https://arxiv.org/pdf/2509.10697v1",
+      "primary_category": "cs.CL",
+      "version": "v1",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2408.08921",
+      "title": "Graph Retrieval-Augmented Generation: A Survey",
+      "authors": [
+        "Boci Peng",
+        "Yun Zhu",
+        "Yongchao Liu",
+        "Xiaohe Bo",
+        "Haizhou Shi",
+        "Chuntao Hong",
+        "Yan Zhang",
+        "Siliang Tang"
+      ],
+      "year": 2024,
+      "abstract": "Recently, Retrieval-Augmented Generation (RAG) has achieved remarkable success in addressing the challenges of Large Language Models (LLMs) without necessitating retraining. By referencing an external knowledge base, RAG refines LLM outputs, effectively mitigating issues such as ``hallucination'', lack of domain-specific knowledge, and outdated information. However, the complex structure of relationships among different entities in databases presents challenges for RAG systems. In response, GraphRAG leverages structural information across entities to enable more precise and comprehensive retrieval, capturing relational knowledge and facilitating more accurate, context-aware responses. Given the novelty and potential of GraphRAG, a systematic review of current technologies is imperative. This paper provides the first comprehensive overview of GraphRAG methodologies. We formalize the GraphRAG workflow, encompassing Graph-Based Indexing, Graph-Guided Retrieval, and Graph-Enhanced Generation. We then outline the core technologies and training methods at each stage. Additionally, we examine downstream tasks, application domains, evaluation methodologies, and industrial use cases of GraphRAG. Finally, we explore future research directions to inspire further inquiries and advance progress in the field. In order to track recent progress in this field, we set up a repository at \\url{https://github.com/pengboci/GraphRAG-Survey}.",
+      "abs_url": "https://arxiv.org/abs/2408.08921v2",
+      "pdf_url": "https://arxiv.org/pdf/2408.08921v2",
+      "primary_category": "cs.AI",
+      "version": "v2",
+      "source": "merged",
+      "doi": "10.1145/3777378",
+      "cited_by_count": 1138,
+      "sources": [
+        "arxiv",
+        "openalex"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2502.08826",
+      "title": "Ask in Any Modality: A Comprehensive Survey on Multimodal Retrieval-Augmented Generation",
+      "authors": [
+        "Mohammad Mahdi Abootorabi",
+        "Amirhosein Zobeiri",
+        "Mahdi Dehghani",
+        "Mohammadali Mohammadkhani",
+        "Bardia Mohammadi",
+        "Omid Ghahroodi",
+        "Mahdieh Soleymani Baghshah",
+        "Ehsaneddin Asgari"
+      ],
+      "year": 2025,
+      "abstract": "Large Language Models (LLMs) suffer from hallucinations and outdated knowledge due to their reliance on static training data. Retrieval-Augmented Generation (RAG) mitigates these issues by integrating external dynamic information for improved factual grounding. With advances in multimodal learning, Multimodal RAG extends this approach by incorporating multiple modalities such as text, images, audio, and video to enhance the generated outputs. However, cross-modal alignment and reasoning introduce unique challenges beyond those in unimodal RAG. This survey offers a structured and comprehensive analysis of Multimodal RAG systems, covering datasets, benchmarks, metrics, evaluation, methodologies, and innovations in retrieval, fusion, augmentation, and generation. We review training strategies, robustness enhancements, loss functions, and agent-based approaches, while also exploring the diverse Multimodal RAG scenarios. In addition, we outline open challenges and future directions to guide research in this evolving field. This survey lays the foundation for developing more capable and reliable AI systems that effectively leverage multimodal dynamic external knowledge bases. All resources are publicly available at https://github.com/llm-lab-org/Multimodal-RAG-Survey.",
+      "abs_url": "https://arxiv.org/abs/2502.08826v3",
+      "pdf_url": "https://arxiv.org/pdf/2502.08826v3",
+      "primary_category": "cs.CL",
+      "version": "v3",
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2405.07437",
+      "title": "Evaluation of Retrieval-Augmented Generation: A Survey",
+      "authors": [
+        "Hao Yu",
+        "Aoran Gan",
+        "Kai Zhang",
+        "Shiwei Tong",
+        "Qi Liu",
+        "Zhaofeng Liu"
+      ],
+      "year": 2025,
+      "abstract": "",
+      "abs_url": "https://doi.org/10.1007/978-981-96-1024-2_8",
+      "pdf_url": "https://arxiv.org/pdf/2405.07437",
+      "primary_category": null,
+      "version": null,
+      "source": "openalex",
+      "doi": "10.1007/978-981-96-1024-2_8",
+      "cited_by_count": 630,
+      "sources": [
+        "openalex"
+      ]
+    }
+  ],
+  "total_found": null,
+  "error": null,
+  "attempts": 1,
+  "source_errors": {},
+  "_provenance": {
+    "query": "retrieval augmented generation survey",
+    "recorded_utc": "2026-12-23T16:05:36.849873+00:00",
+    "source": "live MultiSourceSearcher (arXiv+OpenAlex)"
+  }
+}
