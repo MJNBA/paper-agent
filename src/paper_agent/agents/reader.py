@@ -56,7 +56,7 @@ class ReaderRole:
 
         t0 = time.perf_counter()
         dl = self.downloader.download(pdf_url)
-        tr("download_pdf", {"url": pdf_url, "paper_id": paper.paper_id}, t0, 1 if dl.path else 0,
+        tr("download_pdf", {"url": pdf_url, "paper_id": paper.paper_id, "cached": dl.cached}, t0, 1 if dl.path else 0,
            dl.error.type if dl.error else None)
         if dl.error is not None:
             return ReadOutcome(error=dl.error)
@@ -70,7 +70,8 @@ class ReaderRole:
 
         t0 = time.perf_counter()
         ext = extract_claims(parsed, paper.paper_id, paper.abs_url, self.limits, self.llm_config, self.llm_client)
-        tr("extract_claims", {"paper_id": paper.paper_id, "llm_enabled": ext.llm_enabled}, t0,
+        tr("extract_claims", {"paper_id": paper.paper_id, "llm_enabled": ext.llm_enabled,
+                              "llm_calls": ext.llm_calls}, t0,
            len(ext.candidates), ext.llm_error.type if ext.llm_error else None)
 
         t0 = time.perf_counter()

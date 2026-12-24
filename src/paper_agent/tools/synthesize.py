@@ -1,9 +1,11 @@
 """Deterministic synthesis: review.md (manual §6.3) + papers.bib from evidence only.
 
-M3 decision (docs/plans/m3.md): no LLM writing here — every conclusion is an
-evidence claim with locator, so 'no facts beyond evidence' is mechanically
-verifiable. The semantic LLM checkpoint lives in the Reviewer. Rewriting =
-demoting flagged claims to the limitations section as 证据不足, never inventing.
+M3 decision: no LLM writing here — every conclusion is an evidence claim with
+locator, so 'no facts beyond evidence' is mechanically verifiable. The semantic
+checkpoint lives in the Reviewer. Filtering = demoting flagged claims out of
+active conclusions into the limitations section as 证据不足 (NOT text rewriting).
+`papers.bib` is paper-level metadata; `comparison.csv` covers active claims only
+(handled in graph.py / SynthesizerRole).
 """
 
 from __future__ import annotations

@@ -1,7 +1,8 @@
-"""Synthesizer role: evidence-only review + comparison (manual §3.2 boundary).
+"""Synthesizer role: evidence-only review + comparison (§3.2 boundary).
 
 Consumes only papers.jsonl + evidence.jsonl grade data; never PDF full text,
-never facts beyond evidence. Rewriting = demotion, handled by the graph.
+never facts beyond evidence. Demotion/filtering (not text rewriting) is handled
+by graph.py; comparison.csv only includes active claims.
 """
 
 from __future__ import annotations
@@ -20,5 +21,5 @@ class SynthesizerRole:
         demoted: list[Claim] | None = None,
     ) -> tuple[SynthesisResult, ComparisonResult]:
         syn = synthesize_review(query, papers, claims, demoted)
-        comp = compare_papers(claims + (demoted or []), papers)
+        comp = compare_papers(claims, papers)
         return syn, comp

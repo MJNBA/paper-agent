@@ -1,7 +1,11 @@
-"""JSONL tool-call tracing (manual §4.3).
+"""JSONL tool-call tracing (local primary channel, no external service required).
 
 Every tool call records: args summary, duration_ms, result_count, error_type.
-LangSmith integration arrives in M2; this local channel works without keys.
+LangGraph can also emit LangSmith traces implicitly if the host environment sets
+``LANGSMITH_TRACING=true`` and a valid LangSmith key (the ``langsmith`` package is
+a transitive dependency of ``langgraph``). Paper Agent does not wrap or assert
+LangSmith delivery; ``trace.jsonl`` is always written locally and is the
+authoritative, reproducible audit channel.
 """
 
 from __future__ import annotations
