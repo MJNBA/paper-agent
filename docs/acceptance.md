@@ -9,11 +9,11 @@
 | 有明确场景和目标用户 | README 首段写清用户、输入、输出 | 人工核对 README |
 | 有工具列表、权限分级和错误处理 | 七个工具均有 schema、失败路径测试、权限说明 | pytest 失败路径用例 + docs |
 | 有 trace，失败后能复盘 | 任一 run 的 trace.jsonl 可还原全部工具调用 | 抽查 trace 与产物对应关系 |
-| 有 20 条以上 eval case | cases.jsonl ≥20 条且五类齐全（6/6/4/3/2） | run_eval.py 统计 |
+| 有 20 条以上 eval case | v1.0.1 起为 25 条且五类齐全（**6/9/5/3/2**，单篇含真实抽取评测与独立释义 Reviewer 组，多篇含真实 `run_survey`） | run_eval.py 统计 |
 | README 能让别人 clone 后跑通最小 demo | 干净环境实测通过一次 | M5 干净环境验证记录 |
-| 简历表达能讲清架构、指标和 trade-off | 能口述四角色划分理由与拆分前后指标变化 | M5 交付文档 + 对照实验报告 |
+| 简历表达能讲清架构、指标和 trade-off | 能口述四角色职责边界、离线评测口径与成本/精度 trade-off（不引用已作废的 28 vs 3 与 1.0 自证指标） | 当前 `docs/resume.md` + `docs/experiments/p0_ablation.md` |
 
-## 里程碑验收表（不达标不合并）
+## 里程碑验收表（M0–M5 为历史里程碑记录；v1.0.1 起口径见下行补充）
 
 | 步 | 分支 | 通过条件 | tag |
 |:---|:---|:---|:---|
@@ -23,6 +23,7 @@
 | M3 | `feat/m3-multiagent-compare` | 拆分后引用准确率不低于 M2 单 agent 基线；成本与步数变化有记录；不同任务指标不硬比较 | v0.3.0 |
 | M4 | `feat/m4-eval-trace` | 五类 case 齐全；报告给出全部七项指标；失败类型有聚类统计 | v0.4.0 |
 | M5 | `chore/m5-docs-resume` | 干净环境按 README 从零跑通最小 demo；≥3 个真实失败案例复盘 | v1.0.0 |
+| P0（非里程碑重排） | `fix/p0-eval-and-ablation` | 废弃 `text=quote` 自证判分与硬编码步数；同候选池 Reviewer 消融；离线标签完整性 fail-closed；语义模式 TPR≥0.75/FPR≤0.25 且全 `semantic_checked`；无 Key 机械契约通过；全量 pytest 通过 | 不打新 tag（版本号 1.0.1） |
 
 ## 评测纪律
 
