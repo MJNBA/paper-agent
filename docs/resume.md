@@ -18,7 +18,7 @@
 
 ### 版本 A：一段式（约 300 字，适合项目描述段落）
 
-> 设计并实现证据可追溯的论文研读多 Agent 系统（Python / LangGraph / FastAPI / PyMuPDF / SQLite / DeepSeek）。代码编排 Searcher、Reader、Synthesizer、Reviewer 四角色，输出 8 类可溯源产物；Reviewer 对证据蕴含与类别做语义审查，不合格结论降级到「证据不足」而非改写文本，故障降级显式标记 `semantic_checked=False`。主动废弃早期 `text=quote` 自证评测，基于离线审阅标签（41 候选 / 36 gold）与 24 对独立释义重建评测：小样本释义集 TPR=1.0、FPR=0.0，端到端结论离线支持率从机械全放的 36.59% 提升至 92.86%（不支持率 63.41%→7.14%），并量化召回微损与 token 成本；同候选池预注册消融中选择性送审在压力池节省 83.2% Reviewer tokens。服务端基于 FastAPI + 纯 SQLite 持久队列（原子领取、心跳租约、超时重排与 fencing、合作式取消）实现 REST + SSE 断线续传与原生 HTML 演示台，落地 LLM 超时/有限重试/三态熔断（含 HTTP 402 欠费熔断防重试风暴）、可选版本化 LLM 结果缓存、PDF 逐跳重定向白名单与 DNS 公网 IP 复查（防 SSRF）、流式大小与整条链总墙钟预算、TTL/ETag 条件刷新缓存及 Prometheus 指标；提供非 root 多阶段 Docker 镜像与 Compose（可选 Prometheus profile），196 项离线单测与容器端到端冒烟在 GitHub Actions 自动验证。
+> 设计并实现证据可追溯的论文研读多 Agent 系统（Python / LangGraph / FastAPI / PyMuPDF / SQLite / DeepSeek）。代码编排 Searcher、Reader、Synthesizer、Reviewer 四角色，输出 8 类可溯源产物；Reviewer 对证据蕴含与类别做语义审查，不合格结论降级到「证据不足」而非改写文本，故障降级显式标记 `semantic_checked=False`。主动废弃早期 `text=quote` 自证评测，基于离线审阅标签（41 候选 / 36 gold）与 24 对独立释义重建评测：小样本释义集 TPR=1.0、FPR=0.0，端到端结论离线支持率从机械全放的 36.59% 提升至 92.86%（不支持率 63.41%→7.14%），并量化召回微损与 token 成本；同候选池预注册消融中选择性送审在压力池节省 83.2% Reviewer tokens。服务端基于 FastAPI + 纯 SQLite 持久队列（原子领取、心跳租约、超时重排与 fencing、合作式取消）实现 REST + SSE 断线续传与原生 HTML 演示台，落地 LLM 超时/有限重试/三态熔断（含 HTTP 402 欠费熔断防重试风暴）、可选版本化 LLM 结果缓存、PDF 逐跳重定向白名单与 DNS 公网 IP 复查（防 SSRF）、流式大小与整条链总墙钟预算、TTL/ETag 条件刷新缓存及 Prometheus 指标；提供非 root 多阶段 Docker 镜像与 Compose（可选 Prometheus profile），197 项离线单测与容器端到端冒烟在 GitHub Actions 自动验证。
 
 ### 版本 B：分点式（项目栏推荐 5–6 条，按 JD 侧重删减）
 
@@ -31,7 +31,7 @@
 
 ### 可单列的真实数字卡片（全部实测）
 
-- **测试与评测**：`pytest` **196 项全绿**（在封禁非回环 socket 连接与外部 DNS 环境下通过，零外网依赖、零真实 sleep）；25 条五类非自证评测在无 Key 机械模式与 `deepseek-v4-pro` 语义模式（基线实测）下均 **25/25 通过**。
+- **测试与评测**：`pytest` **197 项全绿**（在封禁非回环 socket 连接与外部 DNS 环境下通过，零外网依赖、禁未注入时钟的真实等待）；25 条五类非自证评测在无 Key 机械模式与 `deepseek-v4-pro` 语义模式（基线实测）下均 **25/25 通过**。
 - **语义质量与代价（v1.0.1 基线语义报告，固定 3 篇 PDF）**：24 对独立释义（全部 `text≠quote`）Reviewer **TPR=1.000（12/12）、FPR=0.000（0/12）**；最终活跃结论离线支持率 **13/14 = 92.86%**（机械全放为 15/41 = 36.59%），报告口径不支持率（`hallucination_rate`）从 **63.41% 降至 7.14%**；代价是 gold 覆盖从 11/36 微降至 10/36、Reviewer 消耗 **45,850 tokens** 与 **204.0s** 墙钟（机械模式 0 token、约 2s）。
 - **H1–H3 预注册消融（6 臂全部 `llm_complete=True`）**：H1 / H2 / H3 **全部通过**；选择性送审压力池省 **83.2%** Reviewer tokens（9657 vs 57386）。
 - **缓存与下载实测（家庭宽带环境，单样本观测非 SLA）**：URL→SHA 基准冷 1 次 **10.42s**（3 次 HTTP），暖 3 次中位 **1.67s**（命中 3/3、0 次 HTTP，中位倍率 **6.24x**）；arXiv 真实大 PDF（4.38MB）首下 **29.34s**，过期后带条件请求获真实 **HTTP 304** 复用本地文件仅 **1.22s**；ACL Anthology PDF（702,939B）慢速滴流实测耗时 **97.41s**（约 7.2KB/s），驱动引入 120s 总墙钟预算。

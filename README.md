@@ -109,7 +109,7 @@ git clone https://github.com/MJNBA/paper-agent.git
 cd paper-agent
 uv sync                        # 创建 .venv 并按 uv.lock 安装
 uv run paper-agent --version   # paper-agent 1.1.0
-uv run pytest                  # 196 项单元/契约/安全/服务测试（纯离线可跑）
+uv run pytest                  # 197 项单元/契约/安全/服务测试（纯离线可跑）
 ```
 
 也可以用 pip（wheel 已打包 `static/index.html` 演示页）：
@@ -392,7 +392,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/surveys/<task_id>/cancel
 
 - **冷运行**（全新空缓存目录）：端到端 **10.42s**，真实 HTTP **3 次**，缓存命中 0/3。
 - **暖运行 3 次**（每次新建 `PdfDownloader` 模拟进程重启从磁盘重读索引）：墙钟 **1.56 / 1.67 / 1.78s**（min / median / max），冷/暖中位倍率 **6.24x**；暖运行命中均 **3/3**、真实 HTTP 均 **0 次**（自定义 transport 计数实测）。该基准隔离验证网络下载缓存收益；服务端另支持带 TTL/ETag 的增量新鲜度策略，可配置强制条件刷新。
-- **测试规模与离线自包含**：`pytest` 共 **196 项**全部通过（本机实测在封禁全部非回环 socket 连接与外部 DNS 解析的环境下通过，证明测试不依赖外网）；全新非 editable wheel（`paper_agent-1.1.0-py3-none-any.whl`）安装到干净虚拟环境后，子进程真实 `paper-agent serve` 冒烟已跑通健康检查、HTML 页、SSE 重放、真实检索下载产出 14 条带页码引用的证据、排队取消（`attempts=0`）、运行中合作式取消与 Prometheus 终态计数。
+- **测试规模与离线自包含**：`pytest` 共 **197 项**全部通过（本机实测在封禁全部非回环 socket 连接与外部 DNS 解析的环境下通过，证明测试不依赖外网）；全新非 editable wheel（`paper_agent-1.1.0-py3-none-any.whl`）安装到干净虚拟环境后，子进程真实 `paper-agent serve` 冒烟已跑通健康检查、HTML 页、SSE 重放、真实检索下载产出 14 条带页码引用的证据、排队取消（`attempts=0`）、运行中合作式取消与 Prometheus 终态计数。
 
 ---
 
@@ -431,7 +431,7 @@ paper-agent/
 │   ├── failures.md             # 真实失败复盘（自证评测、实验混淆、402 降级污染等）
 │   └── resume.md               # 简历表述与面试问答口径
 ├── scripts/experiment_ablation.py  # 同候选池消融与冷/热缓存基准脚本
-├── tests/                      # 196 项 pytest 测试（纯离线、禁真实 sleep、禁外网 HTTP）
+├── tests/                      # 197 项 pytest 测试（纯离线、禁真实 sleep、禁外网 HTTP）
 └── .github/workflows/
     ├── eval.yml                # PR/push 离线 eval job（pytest + 机械评测）+ 定时/手动 semantic job
     └── docker.yml              # PR/push Docker 构建、非 root 校验与容器内端到端冒烟

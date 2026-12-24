@@ -1,5 +1,6 @@
 """API tests for FastAPI service: validation, SSE, cancellation, security, metrics, real pipeline."""
 
+import asyncio
 import json
 import time
 import uuid
@@ -13,7 +14,8 @@ from pdf_helpers import make_pdf
 
 from paper_agent.config import load_limits, load_service_options
 from paper_agent.graph import SurveyResult
-from paper_agent.service.api import create_app
+import paper_agent.service.api as api_module
+from paper_agent.service.api import create_app, stream_survey_events
 from paper_agent.tools.download import PdfDownloader
 from paper_agent.tools.schemas import Paper, SearchResult
 
@@ -31,11 +33,22 @@ def fast_service_options(**overrides):
     return replace(base, **vals)
 
 
-def make_fake_task_fn(out_root: Path, n_papers=3, delay_per_paper=0.0):
-    """Deterministic SurveyResult producer exercising trace_listener -> events/metrics."""
+def make_fake_task_fn(out_root: Path, n_papers=3, delay_per_paper=0.0, initial_idle_s=0.0):
+    """Deterministic SurveyResult producer exercising trace_listener -> events/metrics.
+
+    ``initial_idle_s`` guarantees a quiet window with zero trace events emitted from
+    this task before ``run_start``, independent of machine speed, for SSE keepalive tests.
+    """
 
     def fn(task, cancel_check=None, trace_listener=None):
         run_id = "run-" + uuid.uuid4().hex[:8]
+        remaining_idle = float(initial_idle_s)
+        while remaining_idle > 0:
+            if cancel_check is not None and cancel_check():
+                break
+            step = min(0.01, remaining_idle)
+            time.sleep(step)
+            remaining_idle -= step
         out_dir = out_root / run_id
         out_dir.mkdir(parents=True, exist_ok=True)
         log = trace_listener or (lambda r: None)
@@ -173,10 +186,15 @@ def test_unknown_task_404_on_all_routes(tmp_path):
 
 
 def test_lifecycle_sse_replay_last_event_id_keepalive_and_artifact_security(tmp_path):
+    # initial_idle_s=0.35 guarantees >=0.3s with zero trace events emitted from task_fn
+    # after the initial task_queued/task_started burst, so keepalive (0.05s) must fire
+    # regardless of CPU speed (busy event streams legitimately never emit keepalive).
     app = build_app(
         tmp_path,
-        task_fn=make_fake_task_fn(tmp_path / "outputs", n_papers=4, delay_per_paper=0.06),
-        service_options=fast_service_options(sse_keepalive_s=0.05),
+        task_fn=make_fake_task_fn(
+            tmp_path / "outputs", n_papers=4, delay_per_paper=0.05, initial_idle_s=0.35
+        ),
+        service_options=fast_service_options(sse_keepalive_s=0.05, sse_poll_interval_s=0.02),
     )
     with TestClient(app) as c:
         r = c.post("/api/v1/surveys", json={"query": "graph evidence rag", "top_k": 4, "no_llm": True})
@@ -232,6 +250,81 @@ def test_lifecycle_sse_replay_last_event_id_keepalive_and_artifact_security(tmp_
         assert c.get(f"/api/v1/surveys/{tid}/artifacts/.env").status_code == 400
         assert c.get(f"/api/v1/surveys/{tid}/artifacts/..%2fsecret.txt").status_code in (400, 404)
         assert "TOP_SECRET_MARKER" not in c.get(f"/api/v1/surveys/{tid}/artifacts/secret.txt").text
+
+
+def test_sse_keepalive_only_when_idle_with_fake_clock(monkeypatch):
+    """Zero real sleep: keepalive fires at idle threshold and never between busy events."""
+
+    # Scenario A: completely idle stream -> keepalive emitted at threshold, then drains task_end.
+    clock = [0.0]
+
+    class IdleQueue:
+        def get(self, tid):
+            return {"task_id": tid, "status": "running" if clock[0] < 0.35 else "succeeded"}
+
+        def events_since(self, tid, after_id=0, limit=200):
+            if clock[0] >= 0.35 and after_id < 1:
+                return [{"id": 1, "event_type": "task_end", "created_at": 100.0, "data": {"status": "succeeded"}}]
+            return []
+
+    async def fake_sleep(dt):
+        clock[0] += dt
+
+    monkeypatch.setattr(api_module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(api_module.asyncio, "sleep", fake_sleep)
+
+    async def collect_idle():
+        return [
+            frame
+            async for frame in stream_survey_events(
+                IdleQueue(), "t1", poll_s=0.04, keepalive_s=0.10
+            )
+        ]
+
+    frames = asyncio.run(collect_idle())
+    ka_indices = [i for i, f in enumerate(frames) if f.startswith(": keepalive")]
+    assert len(ka_indices) == 2  # exactly t=0.12 and t=0.24 with keepalive_s=0.10, poll_s=0.04
+    assert "event: task_end" in frames[-1]
+    task_end_idx = next(i for i, f in enumerate(frames) if f.startswith("id: 1\n"))
+    assert all(i < task_end_idx for i in ka_indices)
+
+    # Scenario B: continuous event flow (each step 0.04s < keepalive_s 0.10s) -> zero keepalives.
+    clock[0] = 0.0
+
+    class BusyQueue:
+        def __init__(self):
+            self.sent = 0
+
+        def get(self, tid):
+            return {"task_id": tid, "status": "running" if self.sent < 5 else "succeeded"}
+
+        def events_since(self, tid, after_id=0, limit=200):
+            if self.sent < 5:
+                self.sent += 1
+                return [
+                    {
+                        "id": self.sent,
+                        "event_type": "tool_call",
+                        "created_at": 100.0,
+                        "data": {"step": self.sent},
+                    }
+                ]
+            if after_id < 6:
+                return [{"id": 6, "event_type": "task_end", "created_at": 101.0, "data": {"status": "succeeded"}}]
+            return []
+
+    async def collect_busy():
+        return [
+            frame
+            async for frame in stream_survey_events(
+                BusyQueue(), "t2", poll_s=0.04, keepalive_s=0.10
+            )
+        ]
+
+    bframes = asyncio.run(collect_busy())
+    assert sum(1 for f in bframes if "event: tool_call" in f) == 5
+    assert not any(f.startswith(": keepalive") for f in bframes)
+    assert bframes[-1].startswith("id: 6\n") and "event: task_end" in bframes[-1]
 
 
 def _parse_sse(text: str) -> list[dict]:
