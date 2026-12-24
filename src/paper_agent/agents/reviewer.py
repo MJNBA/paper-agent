@@ -15,11 +15,19 @@ rewrites claim text).
 from __future__ import annotations
 
 import json
+import time
 
 from pydantic import BaseModel, Field
 
 from .. import __version__
-from ..config import Limits, LLMConfig, load_limits, load_llm_config
+from ..config import (
+    Limits,
+    LLMConfig,
+    load_limits,
+    load_llm_config,
+    load_service_options,
+)
+from ..llm_runtime import CircuitBreaker, call_chat_completion
 from ..tools.gate import normalize_text
 from ..tools.parse import ParseResult
 from ..tools.schemas import Claim, ToolError, Verdict
@@ -63,16 +71,35 @@ class Reviewer:
         llm_config: LLMConfig | None = None,
         llm_client=None,
         limits: Limits | None = None,
+        *,
+        circuit_breaker: CircuitBreaker | None = None,
+        llm_cache=None,
+        runtime_options=None,
+        sleep=time.sleep,
+        jitter=None,
     ):
         self.config = llm_config if llm_config is not None else load_llm_config()
         self.limits = limits or load_limits()
         self._client = llm_client
+        self.circuit_breaker = circuit_breaker or CircuitBreaker(
+            failure_threshold=self.limits.llm_circuit_failure_threshold,
+            cooldown_s=self.limits.llm_circuit_cooldown_s,
+        )
+        self.llm_cache = llm_cache
+        self.runtime_options = runtime_options
+        self._sleep = sleep
+        self._jitter = jitter
 
     def _get_client(self):
         if self._client is None:
             from openai import OpenAI
 
-            self._client = OpenAI(api_key=self.config.api_key, base_url=self.config.base_url)
+            self._client = OpenAI(
+                api_key=self.config.api_key,
+                base_url=self.config.base_url,
+                timeout=self.limits.llm_timeout_s,
+                max_retries=0,  # bounded retries handled explicitly, never nested
+            )
         return self._client
 
     def _mech_verdict(self, c: Claim, round: int, ok: bool, reason: str) -> Verdict:
@@ -133,6 +160,8 @@ class Reviewer:
         max_tokens = self.config.max_tokens
         rev_tag = f"reviewer-llm:{model_name}@v{__version__}"
 
+        ropts = self.runtime_options or load_service_options()
+
         def run_batch(batch: list[Claim]) -> tuple[list[Verdict], dict, ToolError | None]:
             payload = [
                 {"claim_id": c.claim_id, "claim_type": c.claim_type,
@@ -140,34 +169,66 @@ class Reviewer:
                  "page": c.evidence.page, "section": c.evidence.section}
                 for c in batch
             ]
-            empty_usage = {"total_tokens": 0, "prompt_tokens": 0, "completion_tokens": 0, "calls": 0, "attempts": 1}
-            try:
-                resp = client.chat.completions.create(
-                    model=model_name,
-                    messages=[
-                        {"role": "system", "content": _SYS_PROMPT},
-                        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-                    ],
-                    temperature=temp,
-                    max_tokens=max_tokens,
-                    response_format={"type": "json_object"},
+            outcome = call_chat_completion(
+                client,
+                model=model_name,
+                messages=[
+                    {"role": "system", "content": _SYS_PROMPT},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                ],
+                temperature=temp,
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"},
+                timeout_s=self.limits.llm_timeout_s,
+                max_retries=ropts.llm_max_retries,
+                circuit_breaker=self.circuit_breaker,
+                cache=self.llm_cache,
+                cache_namespace="review",
+                sleep=self._sleep,
+                jitter=self._jitter,
+            )
+            if outcome.circuit_rejected or outcome.error is not None:
+                empty_usage = {
+                    "total_tokens": 0, "prompt_tokens": 0, "completion_tokens": 0,
+                    "calls": outcome.calls, "attempts": outcome.attempts,
+                    "cache_hits": 1 if outcome.cache_hit else 0,
+                }
+                if outcome.circuit_rejected:
+                    err = ToolError(
+                        type="rate_limited",
+                        message=(
+                            f"circuit breaker {outcome.circuit_state} rejected LLM request "
+                            "locally without HTTP (protecting endpoint/account)"
+                        ),
+                        retryable=True,
+                        attempts=outcome.attempts,
+                    )
+                    return (
+                        [self._mech_verdict(c, round, True, "mechanical-only: quote locatable; semantic unverified (LLM circuit breaker open)")
+                         for c in batch],
+                        empty_usage, err,
+                    )
+                err = ToolError(
+                    type="llm_error",
+                    message=f"reviewer LLM failed: {outcome.error}",
+                    retryable=True,
+                    attempts=outcome.attempts,
                 )
-            except Exception as exc:
-                err = ToolError(type="llm_error", message=f"reviewer LLM failed: {exc}", retryable=True)
                 return (
                     [self._mech_verdict(c, round, True, "mechanical-only: quote locatable; semantic unverified (LLM call failure)")
                      for c in batch],
                     empty_usage, err,
                 )
-            usage = getattr(resp, "usage", None)
-            ud = usage.model_dump() if hasattr(usage, "model_dump") else (usage if isinstance(usage, dict) else {})
+            ud = outcome.usage or {}
             u = {
                 "total_tokens": ud.get("total_tokens", 0) or 0,
                 "prompt_tokens": ud.get("prompt_tokens", 0) or 0,
                 "completion_tokens": ud.get("completion_tokens", 0) or 0,
-                "calls": 1, "attempts": 1,
+                "calls": outcome.calls,
+                "attempts": outcome.attempts,
+                "cache_hits": 1 if outcome.cache_hit else 0,
             }
-            content = resp.choices[0].message.content
+            content = outcome.content
             if not content or not content.strip():
                 err = ToolError(type="llm_error",
                                 message="reviewer LLM returned empty content (reasoning may exhaust max_tokens)")
@@ -224,6 +285,7 @@ class Reviewer:
         completion_tokens = sum(u["completion_tokens"] for _, u, _ in batch_results)
         calls = sum(u["calls"] for _, u, _ in batch_results)
         attempts = sum(u["attempts"] for _, u, _ in batch_results)
+        cache_hits = sum(u.get("cache_hits", 0) for _, u, _ in batch_results)
         llm_error: ToolError | None = None
         for vs, _, err in batch_results:
             verdicts.extend(vs)
@@ -238,7 +300,8 @@ class Reviewer:
                 "completion_tokens": completion_tokens,
                 "calls": calls,
                 "attempts": attempts,
-            } if attempts else None,
+                "cache_hits": cache_hits,
+            },
             llm_error=llm_error,
             llm_attempts=attempts,
         )

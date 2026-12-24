@@ -113,9 +113,19 @@ def run_survey(
     papers_override: list[Paper] | None = None,
     top_k: int | None = None,
     reader=None,
+    circuit_breaker=None,
+    llm_cache=None,
+    runtime_options=None,
 ) -> SurveyResult:
     limits = limits or load_limits()
     llm_config = llm_config if llm_config is not None else load_llm_config()
+    if circuit_breaker is None and llm_config.enabled:
+        from .llm_runtime import CircuitBreaker
+
+        circuit_breaker = CircuitBreaker(
+            failure_threshold=limits.llm_circuit_failure_threshold,
+            cooldown_s=limits.llm_circuit_cooldown_s,
+        )
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
     out_dir = Path(out_root) / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -125,8 +135,14 @@ def run_survey(
     reader = reader if reader is not None else ReaderRole(
         downloader=downloader, llm_config=llm_config, limits=limits,
         llm_client=llm_client, db_path=db_path,
+        circuit_breaker=circuit_breaker, llm_cache=llm_cache,
+        runtime_options=runtime_options,
     )
-    reviewer = reviewer or Reviewer(llm_config=llm_config, llm_client=llm_client, limits=limits)
+    reviewer = reviewer or Reviewer(
+        llm_config=llm_config, llm_client=llm_client, limits=limits,
+        circuit_breaker=circuit_breaker, llm_cache=llm_cache,
+        runtime_options=runtime_options,
+    )
     store = EvidenceStore(db_path)
     start = monotonic()
     steps = [0]
@@ -201,7 +217,8 @@ def run_survey(
             ext_tokens += u_tokens
             if outcome.llm_usage or u_tokens:
                 logger.log("llm_usage", stage="extract", paper_id=paper.paper_id,
-                           total_tokens=u_tokens, usage=outcome.llm_usage)
+                           total_tokens=u_tokens, cache_hits=(outcome.llm_usage or {}).get("cache_hits", 0) if isinstance(outcome.llm_usage, dict) else 0,
+                           usage=outcome.llm_usage)
         logger.log("role_end", role="reader", claims=len(claims), rejected=len(rejected), truncated=truncated)
         return {"claims": claims, "parsed_map": parsed_map, "paper_errors": paper_errors,
                 "rejected": rejected, "extraction_tokens": ext_tokens,
@@ -265,6 +282,7 @@ def run_survey(
                    len(result.verdicts), result.llm_error.type if result.llm_error else None, role="reviewer")
         if result.llm_usage or u_tokens:
             logger.log("llm_usage", stage="review", round=rnd, total_tokens=u_tokens,
+                       cache_hits=(result.llm_usage or {}).get("cache_hits", 0) if isinstance(result.llm_usage, dict) else 0,
                        semantic_checked=sem_n, usage=result.llm_usage)
         store.add_verdicts(result.verdicts)
         logger.log("role_end", role="reviewer", round=rnd,

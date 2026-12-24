@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 from pydantic import BaseModel, Field
 
@@ -113,16 +114,42 @@ def extract_rules(
 class LLMExtractor:
     """Gap-filling extractor over any OpenAI-compatible endpoint (DeepSeek default)."""
 
-    def __init__(self, config: LLMConfig, client=None, limits: Limits | None = None):
+    def __init__(
+        self,
+        config: LLMConfig,
+        client=None,
+        limits: Limits | None = None,
+        *,
+        circuit_breaker=None,
+        llm_cache=None,
+        runtime_options=None,
+        sleep=time.sleep,
+        jitter=None,
+    ):
+        from ..llm_runtime import CircuitBreaker
+
         self.config = config
         self.limits = limits or load_limits()
         self._client = client
+        self.circuit_breaker = circuit_breaker or CircuitBreaker(
+            failure_threshold=self.limits.llm_circuit_failure_threshold,
+            cooldown_s=self.limits.llm_circuit_cooldown_s,
+        )
+        self.llm_cache = llm_cache
+        self.runtime_options = runtime_options
+        self._sleep = sleep
+        self._jitter = jitter
 
     def _get_client(self):
         if self._client is None:
             from openai import OpenAI
 
-            self._client = OpenAI(api_key=self.config.api_key, base_url=self.config.base_url)
+            self._client = OpenAI(
+                api_key=self.config.api_key,
+                base_url=self.config.base_url,
+                timeout=self.limits.llm_timeout_s,
+                max_retries=0,  # retries handled explicitly by call_chat_completion
+            )
         return self._client
 
     def extract(
@@ -150,40 +177,59 @@ class LLMExtractor:
             f"Missing claim types to extract: {', '.join(missing)}.\n"
             f"Paper text follows. Extract up to 6 claims of the missing types only.\n\n{context}"
         )
+        from ..config import load_service_options
+        from ..llm_runtime import call_chat_completion
+
+        ropts = self.runtime_options or load_service_options()
+        messages = [
+            {"role": "system", "content": _SYS_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ]
         try:
             client = self._get_client()
-            resp = client.chat.completions.create(
-                model=self.config.model,
-                messages=[
-                    {"role": "system", "content": _SYS_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=self.config.temperature,
-                max_tokens=self.config.max_tokens,
-                response_format={"type": "json_object"},
-            )
         except Exception as exc:
             return [], None, ToolError(
                 type="llm_error",
-                message=f"LLM call failed: {type(exc).__name__}: {exc}",
-                retryable=True,
+                message=f"LLM client init failed: {type(exc).__name__}: {exc}",
+                retryable=False,
             )
-        usage = getattr(resp, "usage", None)
-        if hasattr(usage, "model_dump"):
-            usage_dict = usage.model_dump()
-        elif isinstance(usage, dict):
-            usage_dict = usage
-        else:
-            usage_dict = None
+        outcome = call_chat_completion(
+            client,
+            model=self.config.model,
+            messages=messages,
+            temperature=self.config.temperature,
+            max_tokens=self.config.max_tokens,
+            response_format={"type": "json_object"},
+            timeout_s=self.limits.llm_timeout_s,
+            max_retries=ropts.llm_max_retries,
+            circuit_breaker=self.circuit_breaker,
+            cache=self.llm_cache,
+            cache_namespace="extract",
+            sleep=self._sleep,
+            jitter=self._jitter,
+        )
+        if outcome.error is not None or outcome.circuit_rejected:
+            exc = outcome.error
+            err_type = "rate_limited" if outcome.circuit_rejected else "llm_error"
+            msg = (
+                f"circuit breaker rejected LLM request locally: {exc}"
+                if outcome.circuit_rejected
+                else f"LLM call failed: {type(exc).__name__}: {exc}"
+            )
+            return [], None, ToolError(
+                type=err_type,
+                message=msg,
+                retryable=True,
+                attempts=outcome.attempts,
+            )
+        usage_dict = outcome.usage
+        content = outcome.content
         try:
-            choice = resp.choices[0]
-            content = choice.message.content
             if not content or not content.strip():
-                finish_reason = getattr(choice, "finish_reason", None)
                 return [], usage_dict, ToolError(
                     type="llm_error",
                     message=(
-                        f"LLM returned empty content (finish_reason={finish_reason}); "
+                        f"LLM returned empty content (finish_reason={outcome.finish_reason}); "
                         "reasoning may have exhausted max_tokens — raise max_tokens"
                     ),
                 )
@@ -233,6 +279,10 @@ def extract_claims(
     limits: Limits | None = None,
     llm_config: LLMConfig | None = None,
     llm_client=None,
+    *,
+    circuit_breaker=None,
+    llm_cache=None,
+    runtime_options=None,
 ) -> ExtractResult:
     """Rules first, LLM fills gaps; degradation is explicit, never silent."""
     limits = limits or load_limits()
@@ -240,7 +290,14 @@ def extract_claims(
     rules = extract_rules(parsed, paper_id, url, limits)
     res = ExtractResult(candidates=list(rules), llm_enabled=llm_config.enabled)
     if llm_config.enabled:
-        extractor = LLMExtractor(llm_config, client=llm_client, limits=limits)
+        extractor = LLMExtractor(
+            llm_config,
+            client=llm_client,
+            limits=limits,
+            circuit_breaker=circuit_breaker,
+            llm_cache=llm_cache,
+            runtime_options=runtime_options,
+        )
         cands, usage, err = extractor.extract(parsed, paper_id, url, existing=rules)
         res.llm_usage = usage
         res.llm_error = err
