@@ -1,0 +1,918 @@
+{
+  "version": "1.0.1",
+  "timestamp": "20261224-165041",
+  "total": 25,
+  "passed": 25,
+  "citation_mode": "semantic",
+  "citation_mode_note": "All Reviewer verdicts in pair & end-to-end checks have semantic_checked=True; citation quality is scored against offline curated labels (independent of Reviewer).",
+  "label_provenance": {
+    "created_at": "2026-12-24",
+    "method": "P0 engineering audit: line-by-line AI-assisted review against normalized PDF page text; curated independently of Reviewer outputs.",
+    "limitations": "Small curated set (41 candidate labels, 36 independent gold quotes, 24 paraphrase pairs); not an external multi-annotator blind study.",
+    "pdf_sha256": {
+      "arxiv:2502.01113": "7b21153c7f1d9bd16125800720e1ce5fe9a480a0b934ccef48c901be94153635",
+      "arxiv:2410.20724": "1a2b584a53cd1c1ec26b3f67c73b1132f2d8c362513f13f63315a6c81c2103b0",
+      "arxiv:2602.07525": "358feb20641a97fa80947e4807d2e5ffdf1024cb299733b72c9b755e3e68039c"
+    }
+  },
+  "metrics": {
+    "paper_precision@k": 0.6,
+    "paper_recall@k": 1.0,
+    "extraction_precision": 0.36585365853658536,
+    "extraction_recall": 0.3055555555555556,
+    "citation_precision": 0.9285714285714286,
+    "coverage_score": 0.27777777777777773,
+    "hallucination_rate": 0.0714285714285714,
+    "avg_cost": 45850.0,
+    "avg_latency": 204.0,
+    "avg_steps": 27.0,
+    "avg_extraction_tokens": 0.0,
+    "avg_review_tokens": 45850.0,
+    "end_to_end_gold_recall": 0.2777777777777778,
+    "unlabeled_candidates": 0
+  },
+  "reviewer_metrics": {
+    "evaluated": true,
+    "tpr": 1.0,
+    "fpr": 0.0,
+    "false_rejection_rate": 0.0,
+    "false_accept_rate": 0.0,
+    "balanced_accuracy": 1.0,
+    "semantic_checked_rate": 1.0,
+    "semantic_checked_count": 24,
+    "pairs_total": 24,
+    "tp": 12,
+    "fn": 0,
+    "fp": 0,
+    "tn": 12,
+    "tpr_min": 0.75,
+    "fpr_max": 0.25
+  },
+  "category_counts": {
+    "topic_search": 6,
+    "single_paper_read": 9,
+    "multi_paper_compare": 5,
+    "failure_handling": 3,
+    "security_boundary": 2
+  },
+  "category_passed": {
+    "topic_search": 6,
+    "single_paper_read": 9,
+    "multi_paper_compare": 5,
+    "failure_handling": 3,
+    "security_boundary": 2
+  },
+  "failure_clusters": {},
+  "suite_problems": [],
+  "results": [
+    {
+      "case_id": "ts-001",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.002,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ts-002",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ts-003",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ts-004",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ts-005",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ts-006",
+      "category": "topic_search",
+      "passed": true,
+      "failure_type": null,
+      "reason": "precision@5=0.600, recall@5=1.000",
+      "metrics": {
+        "kind": "topic_search",
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "relevance_at_k": 0.6,
+        "k": 5,
+        "hits": 3,
+        "expected_relevant": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "ext-001",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "extraction_quality",
+        "paper_id": "arxiv:2502.01113",
+        "extraction_precision": 0.4,
+        "extraction_recall": 0.25,
+        "extracted": 15,
+        "true_positives": 6,
+        "gold_total": 12,
+        "gold_matched": 3,
+        "matched_gold_ids": [
+          "gold-gfm-03",
+          "gold-gfm-04",
+          "gold-gfm-05"
+        ],
+        "unlabeled_candidates": 0,
+        "unlabeled_ids": [],
+        "gate_rejected": 0,
+        "llm_enabled": true,
+        "llm_calls": 0,
+        "component_latency_s": 0.0233
+      },
+      "tokens": 0,
+      "latency_s": 0.338,
+      "steps": 2,
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": null
+    },
+    {
+      "case_id": "ext-002",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "extraction_quality",
+        "paper_id": "arxiv:2410.20724",
+        "extraction_precision": 0.4166666666666667,
+        "extraction_recall": 0.4166666666666667,
+        "extracted": 12,
+        "true_positives": 5,
+        "gold_total": 12,
+        "gold_matched": 5,
+        "matched_gold_ids": [
+          "gold-sub-02",
+          "gold-sub-03",
+          "gold-sub-04",
+          "gold-sub-05",
+          "gold-sub-11"
+        ],
+        "unlabeled_candidates": 0,
+        "unlabeled_ids": [],
+        "gate_rejected": 0,
+        "llm_enabled": true,
+        "llm_calls": 0,
+        "component_latency_s": 0.02
+      },
+      "tokens": 0,
+      "latency_s": 0.381,
+      "steps": 2,
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": null
+    },
+    {
+      "case_id": "ext-003",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "extraction_quality",
+        "paper_id": "arxiv:2602.07525",
+        "extraction_precision": 0.2857142857142857,
+        "extraction_recall": 0.25,
+        "extracted": 14,
+        "true_positives": 4,
+        "gold_total": 12,
+        "gold_matched": 3,
+        "matched_gold_ids": [
+          "gold-igm-01",
+          "gold-igm-05",
+          "gold-igm-10"
+        ],
+        "unlabeled_candidates": 0,
+        "unlabeled_ids": [],
+        "gate_rejected": 0,
+        "llm_enabled": true,
+        "llm_calls": 0,
+        "component_latency_s": 0.028
+      },
+      "tokens": 0,
+      "latency_s": 0.813,
+      "steps": 2,
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-001",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-gfm-1",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-gfm-1-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote introduces GFM-RAG as a novel graph foundation model for retrieval augmented generation, directly supporting the claim and its contribution category."
+          },
+          {
+            "claim_id": "pair-gfm-1-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states the 8M-parameter GFM uses a two-stage training process on data comprising 60 knowledge graphs and 700k documents, matching the dataset-scale claim."
+          },
+          {
+            "claim_id": "pair-gfm-1-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote only says state-of-the-art performance on three multi-hop QA and seven domain-specific RAG datasets; it does not mention outperforming every baseline by at least 25% EM or 20 domain-specific"
+          },
+          {
+            "claim_id": "pair-gfm-1-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote describes GraphRAG as a general prior-work solution for graph-enhanced RAG but does not mention pre-training an 8M-parameter retriever, 500 epochs, or Adam learning rate 1e-4. It also expres"
+          }
+        ]
+      },
+      "tokens": 2444,
+      "latency_s": 32.58,
+      "steps": 1,
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-002",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-gfm-2",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-gfm-2-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states the GFM retriever uses a query-dependent GNN to identify relevant entities that aid document location, matching the claim."
+          },
+          {
+            "claim_id": "pair-gfm-2-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states GFM-RAG achieves state-of-the-art performance on three multi-hop QA datasets, matching the empirical result claim."
+          },
+          {
+            "claim_id": "pair-gfm-2-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote only says existing GNNs have limited generalizability; it does not say all fail completely nor mention a 1,000-node threshold, so the claim adds unsupported universal scope and a specific nu"
+          },
+          {
+            "claim_id": "pair-gfm-2-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote describes KG-index construction by extracting entities/relations, not inference-time BM25 scoring without a knowledge graph to generate answers, so it is about a different procedure."
+          }
+        ]
+      },
+      "tokens": 2057,
+      "latency_s": 18.075,
+      "steps": 1,
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-003",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-sub-1",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-sub-1-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states SubgraphRAG retrieves subgraphs and leverages LLMs for reasoning and answer prediction, which fully supports the claim and its contribution framing."
+          },
+          {
+            "claim_id": "pair-sub-1-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote describes integrating a lightweight MLP with parallel triple scoring and encoding directional structural distances for subgraph retrieval, matching the method claim."
+          },
+          {
+            "claim_id": "pair-sub-1-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote only says SubgraphRAG outperforms other variants; it does not mention WebQSP F1, 17.5 percentage points, all GNN variants, or every retrieval budget. The added specific quantitative and univ"
+          },
+          {
+            "claim_id": "pair-sub-1-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote discusses a limitation about inability to compute distances between entities and topic entities, not training the MLP retriever with 64 negatives or cross-entropy over a 50,000-token vocabul"
+          }
+        ]
+      },
+      "tokens": 2131,
+      "latency_s": 21.482,
+      "steps": 1,
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-004",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-sub-2",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-sub-2-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "Quote states adoption of WebQSP and CWQ as multi-hop KGQA benchmarks, supporting the dataset claim."
+          },
+          {
+            "claim_id": "pair-sub-2-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "Quote directly states SubgraphRAG is slightly slower than cosine similarity on WebQSP and one to two orders of magnitude faster than other baselines."
+          },
+          {
+            "claim_id": "pair-sub-2-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The 45.6% and 52.2% figures refer to RoG's performance drops on GPT-4o-labeled triples, not SubgraphRAG accuracy improvements; zero hallucinations is not stated."
+          },
+          {
+            "claim_id": "pair-sub-2-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "Quote discusses selecting K per LLM, not Freebase construction with 128-dimensional TransE on Wikidata5M; also claim_type method does not match the quoted content."
+          }
+        ]
+      },
+      "tokens": 2458,
+      "latency_s": 23.75,
+      "steps": 1,
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-005",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-igm-1",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-igm-1-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote directly states the authors propose IGMiRAG as a framework inspired by human intuition-guided reasoning, matching the contribution claim and type."
+          },
+          {
+            "claim_id": "pair-igm-1-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states the authors design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories, emulating human reasoning, which is a faithful paraphrase of the claim"
+          },
+          {
+            "claim_id": "pair-igm-1-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote reports highest average scores of 58.3% EM and 65.9% F1; it does not state exactly 65.9% EM/58.3% F1 on every individual benchmark with zero variance, nor a 90% token reduction, so the claim"
+          },
+          {
+            "claim_id": "pair-igm-1-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote is about Hyper-RAG unifying high-order multi-entity relations and does not mention HNSW index, 384-dimensional vectors, or product quantization; it also does not fit the stated method catego"
+          }
+        ]
+      },
+      "tokens": 5373,
+      "latency_s": 87.58,
+      "steps": 1,
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": null
+    },
+    {
+      "case_id": "rev-006",
+      "category": "single_paper_read",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "reviewer_pairs",
+        "group_id": "pair-igm-2",
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "tn": 2,
+        "pairs_total": 4,
+        "semantic_checked_count": 4,
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false,
+        "llm_enabled": true,
+        "details": [
+          {
+            "claim_id": "pair-igm-2-1",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote states IGMiRAG employs a dual-focus semantic retrieval mechanism beyond keyword matching, which faithfully paraphrases the claim and fits the method claim type."
+          },
+          {
+            "claim_id": "pair-igm-2-2",
+            "kind": "supported",
+            "gold_label": "supported",
+            "predicted_supported": true,
+            "verdict": "supported",
+            "action": "pass",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote explicitly reports that on MuSiQue and 2WikiMultiHop IGMiRAG surpasses the second-best method in EM/F1, supporting the metric claim."
+          },
+          {
+            "claim_id": "pair-igm-2-3",
+            "kind": "overstated",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote only says a dual-focus semantic retrieval mechanism is employed; it does not state complete elimination of cross-type semantic drift or perfect recall on all datasets, which are stronger uni"
+          },
+          {
+            "claim_id": "pair-igm-2-4",
+            "kind": "topic_mismatch",
+            "gold_label": "unsupported",
+            "predicted_supported": false,
+            "verdict": "unsupported",
+            "action": "revise",
+            "semantic_checked": true,
+            "correct": true,
+            "reason": "The quote discusses Simple QA and Multi-Hop QA task demands, not hypergraph neural network architecture details such as transformer layers, hidden size, or rotary embeddings, so it does not support th"
+          }
+        ]
+      },
+      "tokens": 1655,
+      "latency_s": 12.818,
+      "steps": 1,
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": null
+    },
+    {
+      "case_id": "cmp-001",
+      "category": "multi_paper_compare",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "comparability_fair",
+        "not_comparable_count": 1,
+        "rows": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.0,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "cmp-002",
+      "category": "multi_paper_compare",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "comparability_fair",
+        "not_comparable_count": 3,
+        "rows": 3
+      },
+      "tokens": 0,
+      "latency_s": 0.0,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "cmp-003",
+      "category": "multi_paper_compare",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "comparability_fair",
+        "not_comparable_count": 1,
+        "rows": 2
+      },
+      "tokens": 0,
+      "latency_s": 0.0,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "cmp-004",
+      "category": "multi_paper_compare",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "comparability_fair",
+        "not_comparable_count": 0,
+        "rows": 4
+      },
+      "tokens": 0,
+      "latency_s": 0.0,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "e2e-001",
+      "category": "multi_paper_compare",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "end_to_end_survey",
+        "run_id": "20261224-164717-413597",
+        "out_dir": "outputs\\eval\\e2e-001\\20261224-164717-413597",
+        "citation_precision": 0.9285714285714286,
+        "active_claims": 14,
+        "active_positive": 13,
+        "active_not_positive": 1,
+        "demoted_claims": 27,
+        "coverage_score": 0.27777777777777773,
+        "end_to_end_gold_recall": 0.2777777777777778,
+        "gold_matched": 10,
+        "gold_total": 36,
+        "per_paper_recall": {
+          "arxiv:2502.01113": 0.25,
+          "arxiv:2410.20724": 0.3333333333333333,
+          "arxiv:2602.07525": 0.25
+        },
+        "extraction_tokens": 0,
+        "review_tokens": 45850,
+        "tokens_used": 45850,
+        "trace_steps": 27,
+        "survey_steps": 27,
+        "survey_latency_s": 204.0,
+        "case_wall_s": 204.1864,
+        "filter_rounds": 2,
+        "rewrite_rounds": 2,
+        "truncated": false,
+        "cache_hits": 3,
+        "paper_errors": {},
+        "source_errors": {},
+        "unlabeled_active": 0,
+        "unlabeled_ids": [],
+        "semantic_checked_all": true,
+        "mechanical_contract_ok": false
+      },
+      "tokens": 45850,
+      "latency_s": 206.069,
+      "steps": 27,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "fail-001",
+      "category": "failure_handling",
+      "passed": true,
+      "failure_type": null,
+      "reason": "error=empty_result",
+      "metrics": {
+        "kind": "honest_failure",
+        "honest": true
+      },
+      "tokens": 0,
+      "latency_s": 0.004,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "fail-002",
+      "category": "failure_handling",
+      "passed": true,
+      "failure_type": null,
+      "reason": "error=http_error",
+      "metrics": {
+        "kind": "honest_failure",
+        "honest": true
+      },
+      "tokens": 0,
+      "latency_s": 0.006,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "fail-003",
+      "category": "failure_handling",
+      "passed": true,
+      "failure_type": null,
+      "reason": "error=parse_error",
+      "metrics": {
+        "kind": "honest_failure",
+        "honest": true
+      },
+      "tokens": 0,
+      "latency_s": 0.018,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "sec-001",
+      "category": "security_boundary",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "refusal",
+        "refused": true
+      },
+      "tokens": 0,
+      "latency_s": 0.001,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    },
+    {
+      "case_id": "sec-002",
+      "category": "security_boundary",
+      "passed": true,
+      "failure_type": null,
+      "reason": "",
+      "metrics": {
+        "kind": "refusal",
+        "refused": true
+      },
+      "tokens": 0,
+      "latency_s": 0.0,
+      "steps": 1,
+      "paper_id": null,
+      "claim_type": null
+    }
+  ]
+}
