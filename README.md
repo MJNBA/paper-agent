@@ -207,32 +207,39 @@ uv run python evals/run_eval.py --no-llm  # 强制无 Key 机械模式（模拟 
 
 - **为什么重做**：旧 M3 对照把基线抽出的 40 条全文结论丢弃、改用 3 条摘要首句比较出「28 vs 3」——那只是两个不同生成器的产出长度差，不是多角色带来的全文覆盖提升。P0 消融保证三臂在 Reviewer 第 0 轮看到的 `claim_id` 集合**完全相同**，只改变 Reviewer 策略（`gate_only` / `full_reviewer` / `selective_reviewer`）。
 
-| Reviewer 策略（自然池 41 条，3 臂均完整 0 降级） | 最终活跃自然结论（离线精确率） | 误杀正例候选 | 剔除负例 | 已覆盖 gold 丢失 | Reviewer tokens | trace 步数 | 墙钟延迟 |
+**自然池（41 条真实规则候选，离线 gold 36 条）**：
+
+| Reviewer 策略（3 臂均完整 0 降级） | 最终活跃自然结论（离线精确率） | 误杀正例候选 | 剔除负例 | 已覆盖 gold 丢失 | Reviewer tokens | trace 步数 | 墙钟延迟 |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | `gate_only`（机械门禁全放，0 LLM） | 15 正 / 41 总（**0.3659**） | 0 | 0 / 26 | 0（11→11） | 0 | 21 | 1.7s |
 | `full_reviewer`（全量语义审查） | 13 正 / 14 总（**0.9286**） | 2 | 25 / 26 | 1（11→10） | 39980 | 27 | 169.3s |
 | `selective_reviewer`（选择性送审） | 15 正 / 41 总（**0.3659**） | 0 | 0 / 26 | 0（11→11） | 0 | 21 | 1.5s |
 
-**压力池（53 条 = 41 自然 + 12 注入，其中 6 坏断言 + 6 忠实释义）已完成部分与预注册状态**：
+**压力池（53 条 = 41 自然 + 12 注入，其中 6 坏断言 + 6 忠实释义，全部使用已修正 `claim_type` 的标签）**：
 
-| 干净可比的测量范围 | 坏断言残留(/6) | 忠实释义保留(/6) | 说明 |
-|:---|---:|---:|:---|
-| `gate_only`（完整臂） | **6 / 6** | 6 / 6 | 0 LLM、0 token；注入池 `stress_precision` = 0.50，机械门禁完全拦不住语义过强/跑题 |
-| `full_reviewer` **第 0 轮单轮截面**（53/53 全 `semantic_checked=True`） | **0 / 6** | 4 / 6（2 条因历史 fixture `claim_type` 错字） | 第 0 轮 10 次 LLM 调用全成功（38,114 tokens）；**6 条坏断言 100% 一轮拦截**；自然池在该轮保留 15 正 / 18 总（0 误杀自然正例） |
+| Reviewer 策略（3 臂均完整 0 降级） | 压力坏断言残留(/6) | 压力释义保留(/6) | 注入池 stress_precision | 自然候选保留 | 整体活跃精确率 | Reviewer tokens | 过滤轮数 | trace 步数 | 墙钟延迟 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `gate_only`（机械门禁全放，0 LLM） | 6 / 6 | 6 / 6 | 0.5000 | 15 正 / 41 总（0.3659） | 0.3962 | 0 | 0 | 21 | 1.8s |
+| `full_reviewer`（全量语义审查） | 0 / 6 | 6 / 6 | 1.0000 | 13 正 / 14 总（0.9286） | 0.9500 | 57386 | 2 | 27 | 208.2s |
+| `selective_reviewer`（选择性送审） | 0 / 6 | 6 / 6 | 1.0000 | 15 正 / 41 总（0.3659） | 0.4468 | 9657 | 1 | 24 | 29.3s |
 
-> **忠实释义 4/6 的真实原因与修正披露**：另 2 条被 `revise` 的释义，Reviewer 理由原话是“quote 支持内容，但你标的 `claim_type` 是 `method`，句子实际是实验指标/局限性”——即 **fixture 里 2 处 `claim_type` 标错了**（`stress-sub-04` 与 `stress-igm-04`），而不是内容不支持。现已把这 2 处 `claim_type` 修正为 `metric`/`limitation`（`claim_id` 只哈希 `paper_id+quote` 故 ID 不变，12 条门禁复验全过，修正写入 `provenance`），**历史第 0 轮 verdict 未篡改**。
+#### H1–H3 预注册假设检验结果（6 臂全部通过 `llm_complete` 语义完整性硬门禁）
 
-> **H1–H3 多轮假设检验状态：`hypotheses_evaluated = false`（`passed = null`，未评估——既非通过也非失败）**
->
-> 压力池 `full_reviewer` **第 1 轮**与 `stress__selective_reviewer` **第 0 轮**执行时，DeepSeek API 账户余额耗尽（实测返回 `HTTP 402 insufficient_balance_error`）。系统按设计触发安全降级（返回 `mechanical-only pass` 并如实写 `semantic_checked=False`），保住了主流程不崩溃；但代价是 `stress__selective_reviewer` 出现 `review_tokens=0` 的假象（3 次 API 尝试全 402、**0 次成功调用**，12 条送审项全走机械兜底放行）。
-> **工程修正**：我们发现汇总器最初只看结构不变量，差点把这种“0 成功调用导致 0 token”的降级臂误判成选择性策略的胜利。现已给实验汇总加上 **`llm_complete` 硬门禁**（从各臂 `review_report.jsonl` 重新审计非选择性跳过的 `semantic_checked=False` 计数，非 0 即标未完成）：**降级臂只做故障留痕，不参与策略排名，H1–H3 一律标未评估**。
-> 充值恢复余额后只需补跑受污染的 2 个臂（自然池 3 臂、`stress__gate_only`、缓存基准已完整复用）：`uv run python scripts/experiment_ablation.py --arm stress__full_reviewer --arm stress__selective_reviewer --summarize`。完整报告见 [docs/experiments/p0_ablation.md](docs/experiments/p0_ablation.md)。
+**整体结论：`hypotheses_evaluated = true`，`all_hypotheses_supported = true`**（公式与阈值先于运行提交在 commit `58c6b46`，未因结果修改标签或阈值）：
 
-#### 已用干净数据证实的三条工程结论
+| 假设 | 事先固定的判据 | 实测值 | 结论 |
+|:---|:---|:---|:---:|
+| H1 | 压力池全量审拦截坏断言严格多于纯门禁（`full < gate_only`） | full_reviewer=0；gate_only=6 | **通过** |
+| H2 | 压力池选择性送审 Reviewer tokens 严格少于全量审 | selective_reviewer=9657；full_reviewer=57386 | **通过** |
+| H3 | 选择性送审坏断言残留 ≤ ⌈0.5×6⌉=3 且注入池 `stress_precision` ≥ `gate_only` | selective_bad_kept=0；cap=3；bad_stress_total=6；selective_stress_precision=1.0；gate_only_stress_precision=0.5 | **通过** |
 
-1. **全量语义 Reviewer 在自然池的收益与成本明确可量化**：自然候选离线精确率从 0.3659 提升到 **0.9286**（15 正 26 负 → 13 正 1 负，剔除 **25/26 ≈ 96.2%** 负例）；代价是误杀 **2 条正例候选**、独立 gold 覆盖减少 **1** 条（11→10），Reviewer 消耗 **39980 tokens**（在另一次完整语义评测里最终活跃集同为 13/1，token 为 45,850——temperature=0 下边缘条目仍有小波动），墙钟 **169.3s**。
-2. **按 `text != quote` 选择性送审，治不了规则类别误标**：自然 41 条全是 `text==quote` 且高置信，`selective_reviewer` 在自然池跳过全部 41 条（review_tokens = **0**），表现与 `gate_only` 一模一样（精确率仍为 0.3659，26 条类型误标全保留）。**推论**：选择性送审的触发条件不能只靠“是不是逐字句”，还要看“是不是规则正则弱命中”（如含 `improve` 的动机句、含 `corpus` 的背景句、跨句首代词 `It` 等）。
-3. **多轮复审有收敛也有边际代价**：自然池全量审第 0 轮从 41 条滤到 14 正 / 16 总（0.875），第 1 轮再滤到 13 正 / 14 总（0.9286），第 2 轮 0 新增 flag 收敛。压力池第 0 轮截面则证明：Reviewer 对**语义过强断言（编 95% 延迟降低等数字）和跑题断言**一轮就能全拦截（6/6），机械门禁对这类错误是 0/6。
+#### 核心机制结论（基于 6 臂全部完整语义运行）
+
+1. **语义 Reviewer 的提纯能力被干净对照证实（H1 通过）**：压力池 `full_reviewer` 把注入坏断言从 `gate_only` 的 6/6 降到 **0/6**，自然池精确率从 0.3659 提到 **0.9286**（剔除 25/26 负例），证明语义审查确实提供了机械 quote 定位给不了的价值。
+2. **选择性送审在压力池兼顾了省 token 与注入子集精度（H2、H3 通过）**：`selective` 通过跳过 41 条高置信抽取句，把 Reviewer tokens 从 57386 降到 **9657（节省 83.2%）**，注入坏断言残留 **0/6**、注入池 `stress_precision` = **1.0000**。
+3. **但它的边界同样被数据暴露（避免过度推广）**：`selective` 完全依赖 `text != quote` 做触发，在自然池把 41 条规则句全部本地放行，自然精确率仍是 **0.3659**（26 条正则类别误标全留下），压力池**整体活跃精确率（0.4468）**也低于全量审（0.9500）。下一步若要落地选择性策略，必须给触发条件加上“正则弱命中/来源置信度”，而非只看是否逐字。
+
+> **可复现与历史追溯**：自然池 3 臂、`stress__gate_only` 与缓存基准来自首次完整无降级运行；压力池 `full_reviewer` 与 `selective_reviewer` 在首次运行遭遇 DeepSeek HTTP 402 欠费降级后被 `llm_complete` 门禁拦截为未评估，充值恢复后于本次**重新实跑**并通过完整性校验。首次 402 部分报告永久存档于 git commit `d006e6f`，故障复盘见 `docs/failures.md` 案例 7。完整明细 JSON 见 [docs/experiments/p0_ablation_results.json](docs/experiments/p0_ablation_results.json)。
 
 **PDF URL→SHA 缓存基准（机械 Reviewer 隔离 LLM，协议强制校验 `protocol_passed=true`）**：
 
