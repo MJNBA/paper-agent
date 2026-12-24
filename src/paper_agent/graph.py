@@ -116,6 +116,7 @@ def run_survey(
     circuit_breaker=None,
     llm_cache=None,
     runtime_options=None,
+    host_limiter=None,
 ) -> SurveyResult:
     limits = limits or load_limits()
     llm_config = llm_config if llm_config is not None else load_llm_config()
@@ -130,13 +131,13 @@ def run_survey(
     out_dir = Path(out_root) / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     logger = TraceLogger(out_dir / "trace.jsonl", run_id=run_id)
-    searcher = searcher or MultiSourceSearcher(limits=limits)
+    searcher = searcher or MultiSourceSearcher(limits=limits, host_limiter=host_limiter)
     db_path = Path(db_path) if db_path else Path(".cache/evidence.sqlite")
     reader = reader if reader is not None else ReaderRole(
         downloader=downloader, llm_config=llm_config, limits=limits,
         llm_client=llm_client, db_path=db_path,
         circuit_breaker=circuit_breaker, llm_cache=llm_cache,
-        runtime_options=runtime_options,
+        runtime_options=runtime_options, host_limiter=host_limiter,
     )
     reviewer = reviewer or Reviewer(
         llm_config=llm_config, llm_client=llm_client, limits=limits,

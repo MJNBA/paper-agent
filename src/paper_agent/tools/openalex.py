@@ -95,8 +95,10 @@ class OpenAlexSearcher:
         sleep: Callable[[float], None] = time.sleep,
         monotonic: Callable[[], float] = time.monotonic,
         mailto: str | None = None,
+        host_limiter=None,
     ):
         self.limits = limits or load_limits()
+        self._host_limiter = host_limiter
         self._client = client or httpx.Client(
             timeout=httpx.Timeout(30.0, connect=10.0),
             headers={"User-Agent": USER_AGENT},
@@ -107,6 +109,9 @@ class OpenAlexSearcher:
         self._last_request: float | None = None
 
     def _wait_interval(self) -> None:
+        if self._host_limiter is not None:
+            self._host_limiter.acquire("api.openalex.org", self.limits.openalex_request_interval_s)
+            return
         if self._last_request is None:
             return
         remaining = self.limits.openalex_request_interval_s - (self._monotonic() - self._last_request)

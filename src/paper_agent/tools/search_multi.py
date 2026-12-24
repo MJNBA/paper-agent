@@ -15,10 +15,10 @@ from .search import ArxivSearcher
 
 
 class MultiSourceSearcher:
-    def __init__(self, arxiv=None, openalex=None, limits: Limits | None = None):
+    def __init__(self, arxiv=None, openalex=None, limits: Limits | None = None, host_limiter=None):
         self.limits = limits or load_limits()
-        self.arxiv = arxiv or ArxivSearcher(limits=self.limits)
-        self.openalex = openalex or OpenAlexSearcher(limits=self.limits)
+        self.arxiv = arxiv or ArxivSearcher(limits=self.limits, host_limiter=host_limiter)
+        self.openalex = openalex or OpenAlexSearcher(limits=self.limits, host_limiter=host_limiter)
 
     @staticmethod
     def _same(a: Paper, b: Paper) -> bool:

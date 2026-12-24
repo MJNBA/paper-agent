@@ -40,9 +40,12 @@ class ReaderRole:
         circuit_breaker=None,
         llm_cache=None,
         runtime_options=None,
+        host_limiter=None,
     ):
         self.limits = limits or load_limits()
-        self.downloader = downloader or PdfDownloader(limits=self.limits)
+        self.downloader = downloader or PdfDownloader(
+            limits=self.limits, host_limiter=host_limiter
+        )
         self.llm_config = llm_config if llm_config is not None else load_llm_config()
         self.llm_client = llm_client
         self.db_path = Path(db_path) if db_path else Path(".cache/evidence.sqlite")
