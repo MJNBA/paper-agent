@@ -1,20 +1,11 @@
 # P0 公平消融与冷/热缓存基准报告
 
-- 生成时间：2026-12-24T17:04:09；版本：`v1.0.1`；语义模型：`deepseek-v4-pro`
+- 生成时间：2026-12-24T17:39:02；版本：`v1.0.1`；语义模型：`deepseek-v4-pro`
 - 事先固定的指标公式、标签 rubric 与 H1–H3 假设见 `docs/plans/p0.md`（先于运行提交，commit `58c6b46`）。
 - **结构公平不变量**（Reviewer 第 0 轮输入候选集合精确一致、`trace.jsonl` 工具步数等于 `res.steps`、分阶段 token 之和等于总 token）：**全部通过**。
-- **LLM 语义完成度**（非选择性跳过的条目没有发生 `mechanical-only` 降级）：**部分臂因 DeepSeek HTTP 402 余额不足未完成**（H1–H3 是否评估：`false`）。
+- **LLM 语义完成度**（非选择性跳过的条目没有发生 `mechanical-only` 降级）：**全部完成**（H1–H3 是否评估：`true`）。
 
-> **⚠️ 本次运行的真实中断事实（必须阅读）**
-> 运行在压力池 `stress__full_reviewer` **第 0 轮全部 53 条完成语义核验之后**，DeepSeek API 账户余额耗尽（`HTTP 402 insufficient_balance_error`，实测确认），触发程序按设计的安全降级：`Reviewer` 返回 `mechanical-only pass` 并显式标记 `semantic_checked=False`。
-> - `stress__full_reviewer` 第 1 轮 22 条全部走机械兜底留在活跃集（非选择性降级的 verdict 数 = 22），导致多轮最终指标失真（不能把没审成的条目算作 Reviewer 放行）。
-> - `stress__selective_reviewer` 正确识别出 12 条非抽取式压力项送交 LLM（分 3 次 API 尝试），**3 次全部返回 402** → 全部回退 `mechanical-only pass`（0 次成功调用、0 token），41 条自然项按策略本地跳过 → 表面上出现 `review_tokens=0`、`bad_kept=6`。**这不是选择性策略的效果，是 API 欠费 0 成功调用的产物。**
-> - **处理纪律**：业务系统降级是鲁棒性优点，但实验汇总器若把降级臂当正常策略对比，就会得出假的“0 token 完美策略”。本脚本现已把 `llm_complete`（非选择性跳过的 `semantic_checked=False` 计数为 0）作为假设评估的硬前提：**受降级污染的臂只作故障留痕，H1–H3 标记为“未评估”（`passed=null`），既不判过也不判不过**，绝不通过改标签或降阈值伪造结论。
->
-> **补跑命令（充值恢复 API 余额后执行，只重跑受污染的 2 个臂，自然池 3 臂 + `stress__gate_only` + 缓存基准已完整可复用）**：
-> ```bash
-> uv run python scripts/experiment_ablation.py --arm stress__full_reviewer --arm stress__selective_reviewer --summarize
-> ```
+> **历史运行追溯（不影响下文完整结果）**：2026-12-24 首次运行压力多轮臂时，DeepSeek 账户曾发生 `HTTP 402` 余额耗尽降级（当时部分臂已按 `llm_complete` 规则标记未评估，原始汇总存档于 git commit `d006e6f`）。随后修正了 2 处压力 fixture `claim_type` 标签错字（记录于 `stress_claim_type_corrections`，`claim_id` 不变），充值恢复后用 `--arm stress__full_reviewer --arm stress__selective_reviewer --summarize` 重新实跑了这 2 个臂。当前压力池多轮结果全部来自这次新鲜完整运行（自然池 3 臂、`stress__gate_only` 与缓存基准沿用此前已完整验证且无降级的结果）。
 
 ## 1. 为什么废弃旧 M3「28 vs 3」的因果解释
 
@@ -49,47 +40,45 @@
 注入构成：每篇 1 条 `overstated` + 1 条 `topic_mismatch`（合计 **6 条坏断言，`label=0`**），加 2 条 `supported_paraphrase`（合计 **6 条忠实释义，`label=1`**）。
 12 条全部通过真实 `apply_gate` 入库（`text != quote`、`provenance=llm`，与自然 41 条无 ID 冲突）。`stress_precision` 指**12 条注入样本内部**的活跃正例率；`整体活跃精确率` 把自然池剩余负例也计入。
 
-### 4.1 已完成的压力池对照臂（只有完整跑完语义审查的臂可做策略结论）
+### 4.1 压力池三臂完整对照结果
 
 | 策略 | LLM 完整性 | 坏断言放行数 / 6 | 忠实释义保留数 / 6 | 注入池 stress_precision | 整体活跃精确率 | Reviewer tokens | trace 步数 | 墙钟延迟(s) |
 |:---|:---|---:|---:|---:|---:|---:|---:|
 | `gate_only` | 完整 | 6 | 6 | 0.5000 (50.0%) | 0.3962 (39.6%) | 0 | 21 | 1.75 |
+| `full_reviewer` | 完整 | 0 | 6 | 1.0000 (100.0%) | 0.9500 (95.0%) | 57386 | 27 | 208.17 |
+| `selective_reviewer` | 完整 | 0 | 6 | 1.0000 (100.0%) | 0.4468 (44.7%) | 9657 | 24 | 29.30 |
 
-### 4.2 受 402 降级污染的臂（故障留痕，**不作为策略效果排名**）
+### 4.2 压力池全量审第 0 轮单轮截面（53/53 全部 `semantic_checked=True`）
 
-| 臂 | 第 0 轮输入数 | 非选择性跳过的未核验 verdict 数 | 程序记录 review_tokens | 表面残留坏断言 | 表面自然精确率 | 为什么这些数字不能解释为策略效果 |
-|:---|---:|---:|---:|---:|---:|:---|
-| `stress__full_reviewer` | 53 | 22 | 38114 | 0 | 0.8333 (83.3%) | 第 1 轮 22 条因 402 全部回退 mechanical-only pass 留在活跃集 |
-| `stress__selective_reviewer` | 53 | 12 | 0 | 6 | 0.3659 (36.6%) | 第 0 轮 12 条送审全部返回 402，回退 mechanical-only pass；0 token 是 0 次成功 API 调用所致 |
-
-### 4.3 干净的压力池第 0 轮单轮截面（53/53 全部 `semantic_checked=True`，不受第 1 轮 402 影响）
-
-来自 `stress__full_reviewer` 第 0 轮（LLM 调用 10/10 成功，消耗 38114 tokens）：
+来自当前落盘的 `stress__full_reviewer` run 的第 0 轮（消耗 32565 Reviewer tokens；本 run 所有非跳过 verdict 均通过语义核验：`true`）：
 
 | 指标 | 第 0 轮单轮审查后 | `gate_only` 对照（0 LLM） |
 |:---|---:|---:|
 | 注入坏断言残留（6 条：3 overstated + 3 topic-mismatch） | **0 / 6** | 6 / 6 |
-| 注入忠实释义保留（6 条 supported_paraphrase） | **4 / 6**（另 2 条因历史 fixture `claim_type` 标签错字被判类别不符，详见下注） | 6 / 6 |
-| 自然池候选保留 | 15 正 / 18 总（精确率 0.8333 (83.3%)） | 15 正 / 41 总（0.3659） |
+| 注入忠实释义保留（6 条 supported_paraphrase） | **6 / 6** | 6 / 6 |
+| 自然池候选保留 | 14 正 / 16 总（精确率 0.8750 (87.5%)） | 15 正 / 41 总（0.3659） |
 
-> **标签修正披露**：该历史第 0 轮中，2 条忠实释义（`stress-sub-04` 标成 `method` 但句子讲实验增益，`stress-igm-04` 标成 `method` 但句子讲评估局限）被 Reviewer 判“内容支持但 `claim_type` 不符”而 `revise`——这恰好验证了 Reviewer 的类别检查有效，同时暴露了 fixture 的 2 处 `claim_type` 标注错字。依据 `docs/acceptance.md` 规则 6，已将 fixture 中这两处 `claim_type` 修正为 `metric`/`limitation`（`claim_id` 只哈希 `paper_id+quote` 故 ID 不变，12 条门禁复验 100% 通过，修正记录写入 fixture `provenance`）。**历史第 0 轮 verdict 原样保留未篡改**；修正后的全 6 臂多轮对照仍需充值后重跑上方 2 个臂再下结论。
+> 注：本完整对照运行使用了已修正 `claim_type` 的标签（2 处修正：`stress-sub-04` method→metric、`stress-igm-04` method→limitation，已在 fixture `provenance` 与本报告 JSON 的 `stress_claim_type_corrections` 中留档）。
+
 
 ## 5. 事先固定的非平凡假设检验（未过也不改假设、不改标签；不完整则不强行判过/判不过）
 
 | 假设 | 判据 | 实测 | 结论 |
 |:---|:---|:---|:---|
-| H1 | full_reviewer.injected_bad_kept < gate_only.injected_bad_kept | 未计算（输入臂含降级兜底，不可比） | **未评估（`passed=null`，因 402 降级污染拒绝判过/判不过）** |
-| H2 | selective_reviewer.review_tokens < full_reviewer.review_tokens | 未计算（输入臂含降级兜底，不可比） | **未评估（`passed=null`，因 402 降级污染拒绝判过/判不过）** |
-| H3 | selective_reviewer.injected_bad_kept <= ceil(0.5*bad_stress_total) AND stress_precision >= gate_only.stress_precision | 未计算（输入臂含降级兜底，不可比） | **未评估（`passed=null`，因 402 降级污染拒绝判过/判不过）** |
+| H1 | full_reviewer.injected_bad_kept < gate_only.injected_bad_kept | {"full_reviewer": 0, "gate_only": 6} | 通过 |
+| H2 | selective_reviewer.review_tokens < full_reviewer.review_tokens | {"selective_reviewer": 9657, "full_reviewer": 57386} | 通过 |
+| H3 | selective_reviewer.injected_bad_kept <= ceil(0.5*bad_stress_total) AND stress_precision >= gate_only.stress_precision | {"selective_bad_kept": 0, "cap": 3, "bad_stress_total": 6, "selective_stress_precision": 1.0, "gate_only_stress_precision": 0.5} | 通过 |
 
-**三项假设全部成立标记：`null（未评估，非通过也非失败）`**（`hypotheses_evaluated = false`）。
+**三项假设全部成立标记：`true`**（`hypotheses_evaluated = true`）。
 
-### 5.1 已证实的机制解读（只基于完整臂与干净截面）
+### 5.1 机制解读与业务权衡（只基于通过完整性校验的测量）
 
-- **自然池 3 臂（均完整、无降级污染）**：自然规则候选 41 条全部是 `text == quote` 且 `confidence='high'`，`selective_reviewer` 在自然池跳过全部 41 条（review_tokens = 0），表现与 `gate_only` 完全一致（保留 15 正 / 41 总，26 条类型误标全部留下，精确率 0.3659）。这说明 **`text != quote` 不能当作“需要语义复核”的充分条件**：正则把 `improve` 当 metric、把语料当 dataset 时，句子本身仍是逐字可定位的高置信句。
-- **全量 Reviewer 在自然池的真实收益与代价**：`full_reviewer` 把自然精确率从 0.3659 提升到 0.9286（13 正 / 14 总），剔除 25/26 负例；代价是误杀 2 条正例候选、丢失 1 个已覆盖 gold，消耗 39980 Reviewer tokens（全在 Reviewer，抽取补盲 0 token），墙钟 169.3s，trace 实测 27 步。
-- **多轮复审的边际效应与模型边界波动**：自然池全量审第 0 轮后保留 14 正 / 16 总（精确率 0.875），第 1 轮再滤后收敛到 13 正 / 14 总（0.9286），第 2 轮 0 新增 flag；2 条正例误杀中 1 条发生在第 0 轮、1 条发生在第 1 轮复审。另观察到自然池两次独立全量 run 最终活跃集相同（13 正 / 1 负），但中间轮 token 为 39,980 与 45,850（temperature=0 下模型对边缘条目的输出仍有波动）。
-- **压力池第 0 轮单轮截面（53/53 全语义核验，不受第 1 轮 402 影响）**：单轮语义审查拦掉全部 **6/6** 条注入坏断言（残留 0/6，而 `gate_only` 残留 6/6），对比 `gate_only` 的注入池精确率 0.50 提升到第 0 轮后注入项零坏例（第 0 轮保留 4/6 条忠实释义；未保留的 2 条均因 fixture 中 `claim_type` 标签写成了 `method` 而句子实为 `metric`/`limitation`，非内容不支持——该标签错别字已修正并留档，历史 run 结果未篡改）。该轮次 Reviewer token（同时审自然 41 + 压力 12 共 53 条）为 38114。
+- **自然池 3 臂（完整、无降级）**：自然规则候选 41 条全部是 `text == quote` 且 `confidence='high'`，`selective_reviewer` 在自然池跳过全部 41 条（review_tokens = 0），表现与 `gate_only` 一致（保留 15 正 / 41 总，26 条类型误标全部留下，精确率 0.3659）。这说明 **`text != quote` 不是判断“语义错误风险”的有效代理指标**：正则把 `improve` 当 metric、把语料当 dataset 时，句子本身仍是逐字可定位的高置信句。
+- **全量 Reviewer 在自然池的真实收益与代价**：`full_reviewer` 把自然精确率从 0.3659 提升到 0.9286（13 正 / 14 总），剔除 25/26 负例；代价是误杀 2 条正例候选、丢失 1 个已覆盖 gold，消耗 39980 Reviewer tokens（抽取补盲 0 token），墙钟 169.3s，trace 实测 27 步。
+- **压力池 token 经济性对比**：压力注入的 12 条均 `text != quote` 或低置信，全部会被 `selective_reviewer` 送审；它省下的是对 41 条自然抽取句的复审。实测 `selective` Reviewer tokens = **9657**（`filter_rounds=1`，墙钟 29.3s），`full_reviewer` = **57386**（`filter_rounds=2`，墙钟 208.2s）——`selective` 比 `full` 少消耗 **83.2%** 的 Reviewer tokens（绝对节省 47729 tokens），（`gate_only` 虽然恒为 0 token，但注入坏断言全部放行，即 6/6）
+- **压力池质量与误杀边界**：`gate_only` 放行坏断言 6/6、保留忠实释义 6/6（注入池精确率 0.5000 (50.0%)）；`full_reviewer` 放行坏断言 **0/6**、保留释义 **6/6**（精确率 1.0000 (100.0%)）；`selective` 放行坏断言 **0/6**、保留释义 **6/6**（精确率 1.0000 (100.0%)）。
+- **为什么 `stress_precision` 和 `整体活跃精确率` 必须分开看**：`selective` 主动放过了 41 条自然抽取句（其中 26 条是离线标签负例），因此压力池 `selective` 的整体活跃精确率只有 **0.4468 (44.7%)**，而 `full_reviewer` 为 **0.9500 (95.0%)**。选择性送审在“非抽取式注入子集”上表现好，并不代表它能替代自然抽取句上的语义审查。这直接指导下一步：选择性送审的触发条件应改为“非抽取式 **或** 命中弱规则模式/低规则置信度”。
+- **关于 H3 的如实判定**：`H3` 判据为坏断言放行 ≤ ⌈0.5×6⌉ = 3 且注入池 `stress_precision` ≥ `gate_only` 的 0.5000 (50.0%)；实测 `selective` 残留坏断言 0 条、注入池精确率 1.0000 (100.0%)（子条件：{"bad_kept_within_half_cap": true, "stress_precision_ge_gate_only": true}），结论 **通过**。按事先约定，无论通过与否都不改标签、不改阈值。
 
 ## 6. 冷 / 热 PDF 缓存基准（机械 Reviewer 隔离 LLM 变量，协议完整通过）
 

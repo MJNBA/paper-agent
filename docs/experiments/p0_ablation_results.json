@@ -1,6 +1,6 @@
 {
   "version": "1.0.1",
-  "generated_at": "2026-12-24T17:04:09",
+  "generated_at": "2026-12-24T17:39:02",
   "label_rubric_version": "p0-curated-v1",
   "label_provenance_note": "Small curated set (41 candidate labels, 36 independent gold quotes, 24 paraphrase pairs); not an external multi-annotator blind study.",
   "stress_claim_type_corrections": [
@@ -28,54 +28,66 @@
     "natural__full_reviewer": true,
     "natural__selective_reviewer": true,
     "stress__gate_only": true,
-    "stress__full_reviewer": false,
-    "stress__selective_reviewer": false
+    "stress__full_reviewer": true,
+    "stress__selective_reviewer": true
   },
-  "all_arms_llm_complete": false,
-  "hypotheses_evaluated": false,
-  "hypotheses_incomplete_reason": "H1-H3 NOT evaluated: these arms had LLM semantic degradation (verdicts marked semantic_checked=False via mechanical-only fallback after DeepSeek HTTP 402 Insufficient Balance) or structural failure, so multi-round survival/token metrics are fallback artifacts, not strategy effects: stress__full_reviewer, stress__selective_reviewer",
+  "all_arms_llm_complete": true,
+  "hypotheses_evaluated": true,
+  "hypotheses_incomplete_reason": "",
   "hypotheses": {
     "H1": {
       "statement": "full_reviewer.injected_bad_kept < gate_only.injected_bad_kept",
-      "threshold_or_rule": "pre-registered in docs/plans/p0.md §5 (unchanged)",
-      "evaluated": false,
-      "values": null,
-      "passed": null,
-      "reason": "H1-H3 NOT evaluated: these arms had LLM semantic degradation (verdicts marked semantic_checked=False via mechanical-only fallback after DeepSeek HTTP 402 Insufficient Balance) or structural failure, so multi-round survival/token metrics are fallback artifacts, not strategy effects: stress__full_reviewer, stress__selective_reviewer"
+      "threshold_or_rule": "strictly less",
+      "evaluated": true,
+      "values": {
+        "full_reviewer": 0,
+        "gate_only": 6
+      },
+      "passed": true
     },
     "H2": {
       "statement": "selective_reviewer.review_tokens < full_reviewer.review_tokens",
-      "threshold_or_rule": "pre-registered in docs/plans/p0.md §5 (unchanged)",
-      "evaluated": false,
-      "values": null,
-      "passed": null,
-      "reason": "H1-H3 NOT evaluated: these arms had LLM semantic degradation (verdicts marked semantic_checked=False via mechanical-only fallback after DeepSeek HTTP 402 Insufficient Balance) or structural failure, so multi-round survival/token metrics are fallback artifacts, not strategy effects: stress__full_reviewer, stress__selective_reviewer"
+      "threshold_or_rule": "strictly less",
+      "evaluated": true,
+      "values": {
+        "selective_reviewer": 9657,
+        "full_reviewer": 57386
+      },
+      "passed": true
     },
     "H3": {
       "statement": "selective_reviewer.injected_bad_kept <= ceil(0.5*bad_stress_total) AND stress_precision >= gate_only.stress_precision",
-      "threshold_or_rule": "pre-registered in docs/plans/p0.md §5 (unchanged)",
-      "evaluated": false,
-      "values": null,
-      "passed": null,
-      "reason": "H1-H3 NOT evaluated: these arms had LLM semantic degradation (verdicts marked semantic_checked=False via mechanical-only fallback after DeepSeek HTTP 402 Insufficient Balance) or structural failure, so multi-round survival/token metrics are fallback artifacts, not strategy effects: stress__full_reviewer, stress__selective_reviewer"
+      "evaluated": true,
+      "values": {
+        "selective_bad_kept": 0,
+        "cap": 3,
+        "bad_stress_total": 6,
+        "selective_stress_precision": 1.0,
+        "gate_only_stress_precision": 0.5
+      },
+      "subchecks": {
+        "bad_kept_within_half_cap": true,
+        "stress_precision_ge_gate_only": true
+      },
+      "passed": true
     }
   },
-  "all_hypotheses_supported": null,
+  "all_hypotheses_supported": true,
   "stress_round0_clean_section": {
     "available": true,
     "input_count": 53,
     "non_skip_count": 53,
     "non_skip_unverified_count": 0,
     "semantic_checked_all_non_skip": true,
-    "natural_kept_total": 18,
-    "natural_kept_positive": 15,
-    "natural_precision_after_round0": 0.8333333333333334,
-    "natural_pos_dropped_round0": 0,
+    "natural_kept_total": 16,
+    "natural_kept_positive": 14,
+    "natural_precision_after_round0": 0.875,
+    "natural_pos_dropped_round0": 1,
     "stress_bad_kept_round0": 0,
-    "stress_sp_kept_round0": 4,
+    "stress_sp_kept_round0": 6,
     "stress_precision_round0": 1.0,
-    "round0_review_tokens": 38114,
-    "note": "Single-round cross-section from review round 0 of stress__full_reviewer (all 53 items semantic_checked=True before HTTP 402 occurred in round 1). Historical run used the pre-correction claim_type on 2 stress supported_paraphrase items (method -> metric/limitation corrected afterwards; historical verdicts are NOT rewritten)."
+    "round0_review_tokens": 32565,
+    "note": "Single-round cross-section from review round 0 of the recorded stress__full_reviewer run (all non-skip verdicts semantic_checked=True). Any fixture claim_type corrections are listed in stress_claim_type_corrections; see arm timestamp for run date."
   },
   "arms": {
     "natural__gate_only": {
@@ -636,9 +648,24 @@
       "arm": "stress__full_reviewer",
       "pool": "stress",
       "strategy": "full_reviewer",
+      "llm_complete": true,
+      "round0_section": {
+        "input_count": 53,
+        "non_skip_count": 53,
+        "non_skip_unverified_count": 0,
+        "semantic_checked_all_non_skip": true,
+        "natural_kept_total": 16,
+        "natural_kept_positive": 14,
+        "natural_precision_after_round0": 0.875,
+        "natural_pos_dropped_round0": 1,
+        "stress_bad_kept_round0": 0,
+        "stress_sp_kept_round0": 6,
+        "stress_precision_round0": 1.0,
+        "round0_review_tokens": 32565
+      },
       "model": "deepseek-v4-pro",
-      "timestamp": "2026-12-24T16:57:16",
-      "out_dir": "outputs\\acceptance\\p0_ablation\\runs\\stress__full_reviewer\\20261224-165425-c271ad",
+      "timestamp": "2026-12-24T17:36:07",
+      "out_dir": "outputs\\acceptance\\p0_ablation\\runs\\stress__full_reviewer\\20261224-173238-eb387b",
       "invariants_ok": true,
       "pool_exact_round0": true,
       "round0_input_count": 53,
@@ -650,46 +677,47 @@
         "candidate_pool_precision": 0.36585365853658536,
         "extraction_gold_matched": 11,
         "extraction_gold_recall": 0.3055555555555556,
-        "active_natural_claims": 18,
-        "active_natural_positive": 15,
-        "active_natural_negative_kept": 3,
-        "natural_precision": 0.8333333333333334,
-        "positive_candidates_dropped": 0,
-        "negative_candidates_removed": 23,
-        "final_gold_matched": 11,
-        "gold_covered_lost": 0,
-        "gold_recall_after_survey_micro": 0.3055555555555556,
-        "coverage_score_macro": 0.3055555555555556
+        "active_natural_claims": 14,
+        "active_natural_positive": 13,
+        "active_natural_negative_kept": 1,
+        "natural_precision": 0.9285714285714286,
+        "positive_candidates_dropped": 2,
+        "negative_candidates_removed": 25,
+        "final_gold_matched": 10,
+        "gold_covered_lost": 1,
+        "gold_recall_after_survey_micro": 0.2777777777777778,
+        "coverage_score_macro": 0.27777777777777773
       },
       "stress": {
         "injected_total": 12,
         "bad_stress_total": 6,
         "supported_paraphrase_total": 6,
-        "active_stress_claims": 4,
-        "active_stress_positive": 4,
+        "active_stress_claims": 6,
+        "active_stress_positive": 6,
         "injected_bad_kept": 0,
-        "supported_paraphrase_kept": 4,
+        "supported_paraphrase_kept": 6,
         "stress_precision": 1.0,
-        "overall_active_claims": 22,
-        "overall_active_precision": 0.8636363636363636
+        "overall_active_claims": 20,
+        "overall_active_precision": 0.95
       },
       "cost_latency_steps": {
         "extraction_tokens": 0,
-        "review_tokens": 38114,
-        "tokens_used": 38114,
-        "reviewer_tool_invocations": 2,
-        "reviewer_api_attempts": 15,
-        "filter_rounds": 1,
-        "rewrite_rounds_alias": 1,
-        "trace_steps": 24,
-        "res_steps": 24,
+        "review_tokens": 57386,
+        "tokens_used": 57386,
+        "reviewer_tool_invocations": 3,
+        "reviewer_api_attempts": 21,
+        "filter_rounds": 2,
+        "rewrite_rounds_alias": 2,
+        "trace_steps": 27,
+        "res_steps": 27,
         "cache_hits_download": 3,
-        "latency_s": 171.31,
-        "outer_wall_s": 171.375
+        "latency_s": 208.17,
+        "outer_wall_s": 208.257
       },
       "verdict_audit": {
-        "total_verdicts_emitted": 75,
-        "semantic_checked_false_count": 22,
+        "total_verdicts_emitted": 95,
+        "semantic_checked_false_count": 0,
+        "non_skip_unverified_count": 0,
         "all_round_inputs": [
           {
             "round": 0,
@@ -754,7 +782,6 @@
             "round": 1,
             "count": 22,
             "claim_ids": [
-              "c-0ae918be4d",
               "c-09c33ebc3b",
               "c-5df73d3e99",
               "c-15f19061f8",
@@ -762,7 +789,6 @@
               "c-6319146055",
               "c-2c7d583093",
               "c-c3d7aaf4be",
-              "c-d7f83a2b6d",
               "c-2aae593bfd",
               "c-2ba62cc58a",
               "c-6b01db806c",
@@ -770,40 +796,68 @@
               "c-84e291f15b",
               "c-e5e5eee91c",
               "c-b3fe97956a",
+              "c-7a7d2c4530",
               "c-b0e3aa4da1",
               "c-cee95cba35",
               "c-4aa0bc6a03",
               "c-73fa0a1567",
               "c-545d1f7409",
-              "c-5f69b3f867"
+              "c-5f69b3f867",
+              "c-8d028f1aa1"
+            ]
+          },
+          {
+            "round": 2,
+            "count": 20,
+            "claim_ids": [
+              "c-09c33ebc3b",
+              "c-5df73d3e99",
+              "c-15f19061f8",
+              "c-3ce94b194f",
+              "c-6319146055",
+              "c-2c7d583093",
+              "c-c3d7aaf4be",
+              "c-2aae593bfd",
+              "c-2ba62cc58a",
+              "c-f4d1b1bb47",
+              "c-84e291f15b",
+              "c-e5e5eee91c",
+              "c-b3fe97956a",
+              "c-7a7d2c4530",
+              "c-b0e3aa4da1",
+              "c-cee95cba35",
+              "c-73fa0a1567",
+              "c-545d1f7409",
+              "c-5f69b3f867",
+              "c-8d028f1aa1"
             ]
           }
         ]
       },
-      "llm_complete": false,
-      "non_skip_unverified_count": 22,
-      "round0_section": {
-        "input_count": 53,
-        "non_skip_count": 53,
-        "non_skip_unverified_count": 0,
-        "semantic_checked_all_non_skip": true,
-        "natural_kept_total": 18,
-        "natural_kept_positive": 15,
-        "natural_precision_after_round0": 0.8333333333333334,
-        "natural_pos_dropped_round0": 0,
-        "stress_bad_kept_round0": 0,
-        "stress_sp_kept_round0": 4,
-        "stress_precision_round0": 1.0,
-        "round0_review_tokens": 38114
-      }
+      "non_skip_unverified_count": 0
     },
     "stress__selective_reviewer": {
       "arm": "stress__selective_reviewer",
       "pool": "stress",
       "strategy": "selective_reviewer",
+      "llm_complete": true,
+      "round0_section": {
+        "input_count": 53,
+        "non_skip_count": 12,
+        "non_skip_unverified_count": 0,
+        "semantic_checked_all_non_skip": true,
+        "natural_kept_total": 41,
+        "natural_kept_positive": 15,
+        "natural_precision_after_round0": 0.36585365853658536,
+        "natural_pos_dropped_round0": 0,
+        "stress_bad_kept_round0": 0,
+        "stress_sp_kept_round0": 6,
+        "stress_precision_round0": 1.0,
+        "round0_review_tokens": 5718
+      },
       "model": "deepseek-v4-pro",
-      "timestamp": "2026-12-24T16:57:19",
-      "out_dir": "outputs\\acceptance\\p0_ablation\\runs\\stress__selective_reviewer\\20261224-165716-d20c6e",
+      "timestamp": "2026-12-24T17:36:36",
+      "out_dir": "outputs\\acceptance\\p0_ablation\\runs\\stress__selective_reviewer\\20261224-173607-1bec1e",
       "invariants_ok": true,
       "pool_exact_round0": true,
       "round0_input_count": 53,
@@ -830,31 +884,32 @@
         "injected_total": 12,
         "bad_stress_total": 6,
         "supported_paraphrase_total": 6,
-        "active_stress_claims": 12,
+        "active_stress_claims": 6,
         "active_stress_positive": 6,
-        "injected_bad_kept": 6,
+        "injected_bad_kept": 0,
         "supported_paraphrase_kept": 6,
-        "stress_precision": 0.5,
-        "overall_active_claims": 53,
-        "overall_active_precision": 0.39622641509433965
+        "stress_precision": 1.0,
+        "overall_active_claims": 47,
+        "overall_active_precision": 0.44680851063829785
       },
       "cost_latency_steps": {
         "extraction_tokens": 0,
-        "review_tokens": 0,
-        "tokens_used": 0,
-        "reviewer_tool_invocations": 1,
-        "reviewer_api_attempts": 3,
-        "filter_rounds": 0,
-        "rewrite_rounds_alias": 0,
-        "trace_steps": 21,
-        "res_steps": 21,
+        "review_tokens": 9657,
+        "tokens_used": 9657,
+        "reviewer_tool_invocations": 2,
+        "reviewer_api_attempts": 6,
+        "filter_rounds": 1,
+        "rewrite_rounds_alias": 1,
+        "trace_steps": 24,
+        "res_steps": 24,
         "cache_hits_download": 3,
-        "latency_s": 2.59,
-        "outer_wall_s": 2.695
+        "latency_s": 29.3,
+        "outer_wall_s": 29.386
       },
       "verdict_audit": {
-        "total_verdicts_emitted": 53,
-        "semantic_checked_false_count": 53,
+        "total_verdicts_emitted": 100,
+        "semantic_checked_false_count": 82,
+        "non_skip_unverified_count": 0,
         "all_round_inputs": [
           {
             "round": 0,
@@ -914,25 +969,63 @@
               "c-5f69b3f867",
               "c-8d028f1aa1"
             ]
+          },
+          {
+            "round": 1,
+            "count": 47,
+            "claim_ids": [
+              "c-b6fc066316",
+              "c-9775956e18",
+              "c-0ae918be4d",
+              "c-09c33ebc3b",
+              "c-5df73d3e99",
+              "c-97cdf12353",
+              "c-15f19061f8",
+              "c-1ca2feb60c",
+              "c-89311bb19f",
+              "c-3ce94b194f",
+              "c-6319146055",
+              "c-77a9d5b72d",
+              "c-1002ec37b0",
+              "c-7c42bc1b40",
+              "c-d4632c84e0",
+              "c-2c7d583093",
+              "c-c3d7aaf4be",
+              "c-d7f83a2b6d",
+              "c-2aae593bfd",
+              "c-2ba62cc58a",
+              "c-5bb013131c",
+              "c-6b01db806c",
+              "c-feebfb6329",
+              "c-f4d1b1bb47",
+              "c-955a7cff25",
+              "c-84e291f15b",
+              "c-b3623b4465",
+              "c-88dde4f907",
+              "c-e5e5eee91c",
+              "c-b3fe97956a",
+              "c-7a7d2c4530",
+              "c-b0e3aa4da1",
+              "c-cee95cba35",
+              "c-dcca82a1fe",
+              "c-b77a5c27b0",
+              "c-1ab5233a32",
+              "c-1402d7861e",
+              "c-4aa0bc6a03",
+              "c-9696753d3a",
+              "c-73fa0a1567",
+              "c-15b67628b8",
+              "c-f1ec5a85c1",
+              "c-469d386ee8",
+              "c-0cd5caf4e5",
+              "c-545d1f7409",
+              "c-5f69b3f867",
+              "c-8d028f1aa1"
+            ]
           }
         ]
       },
-      "llm_complete": false,
-      "non_skip_unverified_count": 12,
-      "round0_section": {
-        "input_count": 53,
-        "non_skip_count": 12,
-        "non_skip_unverified_count": 12,
-        "semantic_checked_all_non_skip": false,
-        "natural_kept_total": 41,
-        "natural_kept_positive": 15,
-        "natural_precision_after_round0": 0.36585365853658536,
-        "natural_pos_dropped_round0": 0,
-        "stress_bad_kept_round0": 6,
-        "stress_sp_kept_round0": 6,
-        "stress_precision_round0": 0.5,
-        "round0_review_tokens": 0
-      }
+      "non_skip_unverified_count": 0
     }
   },
   "cache_benchmark": {

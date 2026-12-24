@@ -644,7 +644,7 @@ def summarize(labels: dict) -> dict:
         "all_hypotheses_supported": all_supported,
         "stress_round0_clean_section": {
             "available": stress_r0_clean, **sf_r0,
-            "note": "Single-round cross-section from review round 0 of stress__full_reviewer (all 53 items semantic_checked=True before HTTP 402 occurred in round 1). Historical run used the pre-correction claim_type on 2 stress supported_paraphrase items (method -> metric/limitation corrected afterwards; historical verdicts are NOT rewritten).",
+            "note": "Single-round cross-section from review round 0 of the recorded stress__full_reviewer run (all non-skip verdicts semantic_checked=True). Any fixture claim_type corrections are listed in stress_claim_type_corrections; see arm timestamp for run date.",
         } if stress_r0_clean else {"available": False},
         "arms": arms,
         "cache_benchmark": cache,
@@ -668,14 +668,33 @@ def _mechanism_notes(out: dict) -> str:
     ns = arms["natural__selective_reviewer"]
     nf = arms["natural__full_reviewer"]
     lines = [
-        f"- **自然池 3 臂（均完整、无降级污染）**：自然规则候选 41 条全部是 `text == quote` 且 `confidence='high'`，`selective_reviewer` 在自然池跳过全部 41 条（review_tokens = {ns['cost_latency_steps']['review_tokens']}），表现与 `gate_only` 完全一致（保留 15 正 / 41 总，26 条类型误标全部留下，精确率 {ng['natural']['natural_precision']:.4f}）。这说明 **`text != quote` 不能当作“需要语义复核”的充分条件**：正则把 `improve` 当 metric、把语料当 dataset 时，句子本身仍是逐字可定位的高置信句。",
-        f"- **全量 Reviewer 在自然池的真实收益与代价**：`full_reviewer` 把自然精确率从 {ng['natural']['natural_precision']:.4f} 提升到 {nf['natural']['natural_precision']:.4f}（{nf['natural']['active_natural_positive']} 正 / {nf['natural']['active_natural_claims']} 总），剔除 {nf['natural']['negative_candidates_removed']}/26 负例；代价是误杀 {nf['natural']['positive_candidates_dropped']} 条正例候选、丢失 {nf['natural']['gold_covered_lost']} 个已覆盖 gold，消耗 {nf['cost_latency_steps']['review_tokens']} Reviewer tokens（全在 Reviewer，抽取补盲 0 token），墙钟 {nf['cost_latency_steps']['latency_s']:.1f}s，trace 实测 {nf['cost_latency_steps']['trace_steps']} 步。",
-        "- **多轮复审的边际效应与模型边界波动**：自然池全量审第 0 轮后保留 14 正 / 16 总（精确率 0.875），第 1 轮再滤后收敛到 13 正 / 14 总（0.9286），第 2 轮 0 新增 flag；2 条正例误杀中 1 条发生在第 0 轮、1 条发生在第 1 轮复审。另观察到自然池两次独立全量 run 最终活跃集相同（13 正 / 1 负），但中间轮 token 为 39,980 与 45,850（temperature=0 下模型对边缘条目的输出仍有波动）。",
+        f"- **自然池 3 臂（完整、无降级）**：自然规则候选 41 条全部是 `text == quote` 且 `confidence='high'`，`selective_reviewer` 在自然池跳过全部 41 条（review_tokens = {ns['cost_latency_steps']['review_tokens']}），表现与 `gate_only` 一致（保留 15 正 / 41 总，26 条类型误标全部留下，精确率 {ng['natural']['natural_precision']:.4f}）。这说明 **`text != quote` 不是判断“语义错误风险”的有效代理指标**：正则把 `improve` 当 metric、把语料当 dataset 时，句子本身仍是逐字可定位的高置信句。",
+        f"- **全量 Reviewer 在自然池的真实收益与代价**：`full_reviewer` 把自然精确率从 {ng['natural']['natural_precision']:.4f} 提升到 {nf['natural']['natural_precision']:.4f}（{nf['natural']['active_natural_positive']} 正 / {nf['natural']['active_natural_claims']} 总），剔除 {nf['natural']['negative_candidates_removed']}/26 负例；代价是误杀 {nf['natural']['positive_candidates_dropped']} 条正例候选、丢失 {nf['natural']['gold_covered_lost']} 个已覆盖 gold，消耗 {nf['cost_latency_steps']['review_tokens']} Reviewer tokens（抽取补盲 0 token），墙钟 {nf['cost_latency_steps']['latency_s']:.1f}s，trace 实测 {nf['cost_latency_steps']['trace_steps']} 步。",
     ]
-    r0 = out.get("stress_round0_clean_section") or {}
-    if r0.get("available"):
+    if all(out["llm_complete_by_arm"].get(f"stress__{s}", False) for s in STRATEGIES):
+        sg = arms["stress__gate_only"]
+        sf = arms["stress__full_reviewer"]
+        ss = arms["stress__selective_reviewer"]
+        ss_tok = ss["cost_latency_steps"]["review_tokens"]
+        sf_tok = sf["cost_latency_steps"]["review_tokens"]
+        saved_pct = (1 - ss_tok / sf_tok) * 100 if sf_tok else 0.0
         lines.append(
-            f"- **压力池第 0 轮单轮截面（53/53 全语义核验，不受第 1 轮 402 影响）**：单轮语义审查拦掉全部 **{6 - r0['stress_bad_kept_round0']}/6** 条注入坏断言（残留 {r0['stress_bad_kept_round0']}/6，而 `gate_only` 残留 6/6），对比 `gate_only` 的注入池精确率 0.50 提升到第 0 轮后注入项零坏例（第 0 轮保留 {r0['stress_sp_kept_round0']}/6 条忠实释义；未保留的 2 条均因 fixture 中 `claim_type` 标签写成了 `method` 而句子实为 `metric`/`limitation`，非内容不支持——该标签错别字已修正并留档，历史 run 结果未篡改）。该轮次 Reviewer token（同时审自然 41 + 压力 12 共 53 条）为 {r0['round0_review_tokens']}。"
+            f"- **压力池 token 经济性对比**：压力注入的 12 条均 `text != quote` 或低置信，全部会被 `selective_reviewer` 送审；它省下的是对 41 条自然抽取句的复审。实测 `selective` Reviewer tokens = **{ss_tok}**（`filter_rounds={ss['cost_latency_steps']['filter_rounds']}`，墙钟 {ss['cost_latency_steps']['latency_s']:.1f}s），`full_reviewer` = **{sf_tok}**（`filter_rounds={sf['cost_latency_steps']['filter_rounds']}`，墙钟 {sf['cost_latency_steps']['latency_s']:.1f}s）——`selective` 比 `full` 少消耗 **{saved_pct:.1f}%** 的 Reviewer tokens（绝对节省 {sf_tok - ss_tok} tokens），（`gate_only` 虽然恒为 0 token，但注入坏断言全部放行，即 {sg['stress']['injected_bad_kept']}/6）"
+        )
+        lines.append(
+            f"- **压力池质量与误杀边界**：`gate_only` 放行坏断言 {sg['stress']['injected_bad_kept']}/6、保留忠实释义 {sg['stress']['supported_paraphrase_kept']}/6（注入池精确率 {_pct(sg['stress']['stress_precision'])}）；`full_reviewer` 放行坏断言 **{sf['stress']['injected_bad_kept']}/6**、保留释义 **{sf['stress']['supported_paraphrase_kept']}/6**（精确率 {_pct(sf['stress']['stress_precision'])}）；`selective` 放行坏断言 **{ss['stress']['injected_bad_kept']}/6**、保留释义 **{ss['stress']['supported_paraphrase_kept']}/6**（精确率 {_pct(ss['stress']['stress_precision'])}）。"
+        )
+        lines.append(
+            f"- **为什么 `stress_precision` 和 `整体活跃精确率` 必须分开看**：`selective` 主动放过了 41 条自然抽取句（其中 26 条是离线标签负例），因此压力池 `selective` 的整体活跃精确率只有 **{_pct(ss['stress']['overall_active_precision'])}**，而 `full_reviewer` 为 **{_pct(sf['stress']['overall_active_precision'])}**。选择性送审在“非抽取式注入子集”上表现好，并不代表它能替代自然抽取句上的语义审查。这直接指导下一步：选择性送审的触发条件应改为“非抽取式 **或** 命中弱规则模式/低规则置信度”。"
+        )
+        h3 = out["hypotheses"]["H3"]
+        lines.append(
+            f"- **关于 H3 的如实判定**：`H3` 判据为坏断言放行 ≤ ⌈0.5×{h3['values']['bad_stress_total']}⌉ = {h3['values']['cap']} 且注入池 `stress_precision` ≥ `gate_only` 的 {_pct(h3['values']['gate_only_stress_precision'])}；实测 `selective` 残留坏断言 {h3['values']['selective_bad_kept']} 条、注入池精确率 {_pct(h3['values']['selective_stress_precision'])}（子条件：{json.dumps(h3.get('subchecks', {}))}），结论 **{'通过' if h3['passed'] else '未通过'}**。按事先约定，无论通过与否都不改标签、不改阈值。"
+        )
+    r0 = out.get("stress_round0_clean_section") or {}
+    if r0.get("available") and not all(out["llm_complete_by_arm"].get(f"stress__{s}", False) for s in STRATEGIES):
+        lines.append(
+            f"- **压力池第 0 轮单轮截面（53 条全部语义核验，独立于后续降级轮次）**：单轮审查后残留坏断言 {r0['stress_bad_kept_round0']}/6、保留忠实释义 {r0['stress_sp_kept_round0']}/6，自然候选保留 {r0['natural_kept_positive']} 正 / {r0['natural_kept_total']} 总，该轮 Reviewer token 为 {r0['round0_review_tokens']}（完整多轮对照须等所有臂 `llm_complete=True` 后由 H1–H3 给出）。"
         )
     return "\n".join(lines)
 
@@ -707,6 +726,11 @@ def _render_ablation_md(out: dict) -> str:
             "> ```bash",
             "> uv run python scripts/experiment_ablation.py --arm stress__full_reviewer --arm stress__selective_reviewer --summarize",
             "> ```",
+            "",
+        ]
+    else:
+        lines += [
+            "> **历史运行追溯（不影响下文完整结果）**：2026-12-24 首次运行压力多轮臂时，DeepSeek 账户曾发生 `HTTP 402` 余额耗尽降级（当时部分臂已按 `llm_complete` 规则标记未评估，原始汇总存档于 git commit `d006e6f`）。随后修正了 2 处压力 fixture `claim_type` 标签错字（记录于 `stress_claim_type_corrections`，`claim_id` 不变），充值恢复后用 `--arm stress__full_reviewer --arm stress__selective_reviewer --summarize` 重新实跑了这 2 个臂。当前压力池多轮结果全部来自这次新鲜完整运行（自然池 3 臂、`stress__gate_only` 与缓存基准沿用此前已完整验证且无降级的结果）。",
             "",
         ]
 
@@ -753,7 +777,7 @@ def _render_ablation_md(out: dict) -> str:
         "注入构成：每篇 1 条 `overstated` + 1 条 `topic_mismatch`（合计 **6 条坏断言，`label=0`**），加 2 条 `supported_paraphrase`（合计 **6 条忠实释义，`label=1`**）。",
         "12 条全部通过真实 `apply_gate` 入库（`text != quote`、`provenance=llm`，与自然 41 条无 ID 冲突）。`stress_precision` 指**12 条注入样本内部**的活跃正例率；`整体活跃精确率` 把自然池剩余负例也计入。",
         "",
-        "### 4.1 已完成的压力池对照臂（只有完整跑完语义审查的臂可做策略结论）",
+        "### 4.1 压力池三臂完整对照结果" if out["all_arms_llm_complete"] else "### 4.1 已完成的压力池对照臂（仅完整臂计入）",
         "",
         "| 策略 | LLM 完整性 | 坏断言放行数 / 6 | 忠实释义保留数 / 6 | 注入池 stress_precision | 整体活跃精确率 | Reviewer tokens | trace 步数 | 墙钟延迟(s) |",
         "|:---|:---|---:|---:|---:|---:|---:|---:|",
@@ -790,20 +814,27 @@ def _render_ablation_md(out: dict) -> str:
 
     r0 = out.get("stress_round0_clean_section") or {}
     if r0.get("available"):
+        title_r0 = ("### 4.2 压力池全量审第 0 轮单轮截面（53/53 全部 `semantic_checked=True`）"
+                    if out["all_arms_llm_complete"]
+                    else "### 4.3 压力池第 0 轮单轮截面（全部 `semantic_checked=True`，独立于后续降级轮次）")
         lines += [
             "",
-            "### 4.3 干净的压力池第 0 轮单轮截面（53/53 全部 `semantic_checked=True`，不受第 1 轮 402 影响）",
+            title_r0,
             "",
-            f"来自 `stress__full_reviewer` 第 0 轮（LLM 调用 10/10 成功，消耗 {r0['round0_review_tokens']} tokens）：",
+            f"来自当前落盘的 `stress__full_reviewer` run 的第 0 轮（消耗 {r0['round0_review_tokens']} Reviewer tokens；本 run 所有非跳过 verdict 均通过语义核验：`{str(r0['semantic_checked_all_non_skip']).lower()}`）：",
             "",
             "| 指标 | 第 0 轮单轮审查后 | `gate_only` 对照（0 LLM） |",
             "|:---|---:|---:|",
             f"| 注入坏断言残留（6 条：3 overstated + 3 topic-mismatch） | **{r0['stress_bad_kept_round0']} / 6** | 6 / 6 |",
-            f"| 注入忠实释义保留（6 条 supported_paraphrase） | **{r0['stress_sp_kept_round0']} / 6**（另 2 条因历史 fixture `claim_type` 标签错字被判类别不符，详见下注） | 6 / 6 |",
+            f"| 注入忠实释义保留（6 条 supported_paraphrase） | **{r0['stress_sp_kept_round0']} / 6** | 6 / 6 |",
             f"| 自然池候选保留 | {r0['natural_kept_positive']} 正 / {r0['natural_kept_total']} 总（精确率 {_pct(r0['natural_precision_after_round0'])}） | 15 正 / 41 总（0.3659） |",
             "",
-            "> **标签修正披露**：该历史第 0 轮中，2 条忠实释义（`stress-sub-04` 标成 `method` 但句子讲实验增益，`stress-igm-04` 标成 `method` 但句子讲评估局限）被 Reviewer 判“内容支持但 `claim_type` 不符”而 `revise`——这恰好验证了 Reviewer 的类别检查有效，同时暴露了 fixture 的 2 处 `claim_type` 标注错字。依据 `docs/acceptance.md` 规则 6，已将 fixture 中这两处 `claim_type` 修正为 `metric`/`limitation`（`claim_id` 只哈希 `paper_id+quote` 故 ID 不变，12 条门禁复验 100% 通过，修正记录写入 fixture `provenance`）。**历史第 0 轮 verdict 原样保留未篡改**；修正后的全 6 臂多轮对照仍需充值后重跑上方 2 个臂再下结论。",
         ]
+        if out["all_arms_llm_complete"] and out.get("stress_claim_type_corrections"):
+            lines.append(
+                "> 注：本完整对照运行使用了已修正 `claim_type` 的标签（2 处修正：`stress-sub-04` method→metric、`stress-igm-04` method→limitation，已在 fixture `provenance` 与本报告 JSON 的 `stress_claim_type_corrections` 中留档）。"
+            )
+            lines.append("")
 
     lines += [
         "",
@@ -828,7 +859,7 @@ def _render_ablation_md(out: dict) -> str:
         "",
         f"**三项假设全部成立标记：`{all_s_txt}`**（`hypotheses_evaluated = {str(out['hypotheses_evaluated']).lower()}`）。",
         "",
-        "### 5.1 已证实的机制解读（只基于完整臂与干净截面）",
+        "### 5.1 机制解读与业务权衡（只基于通过完整性校验的测量）",
         "",
         _mechanism_notes(out),
         "",
