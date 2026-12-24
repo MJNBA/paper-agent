@@ -1,4 +1,17 @@
-"""M3 controlled experiment: M2 single-agent baseline vs M3 four-role graph.
+"""HISTORICAL / CONFOUNDED (v0.3.0): retained for audit only. Do NOT cite causal claims.
+
+P0 audit finding (v1.0.1, see docs/experiments/p0_ablation.md):
+The baseline below calls SingleAgent.read_paper and extracts 40 full-text rule
+claims (read_claims=40), but THROWS THEM AWAY and instead builds only 3
+abstract-first-sentence conclusions via M1 write_review. The reported "28 vs 3"
+compares two different conclusion generators, NOT single-agent vs multi-role
+reading capability. Also baseline steps=17 was formula-hardcoded while M3 steps
+came from trace, and Reviewer inputs were mostly text==quote (tautological pass).
+Use scripts/experiment_ablation.py for the valid same-candidate-pool experiment.
+
+Original M3 controlled experiment docstring follows.
+================================================================================
+M3 controlled experiment: M2 single-agent baseline vs M3 four-role graph.
 
 Protocol fixed in docs/plans/m3.md §4 BEFORE implementation (eval discipline §8.3):
 - Same query, same 3 papers (M2-verified readable arXiv papers).

@@ -1,5 +1,7 @@
 # M4 模型优化复测：deepseek-flash → deepseek-v4-pro
 
+> **P0 口径更正提示（v1.0.1）**：下文 `citation_precision=1.0 (40/40)` 与 `降级 12→0` 的输入主要是规则 `text=quote` 句，Reviewer 只做逐字一致性核对就能通过，不能证明语义判断精度；基线列复用了旧 `experiment_m3.py` 的摘要首句 3 条结论（见 [m3_compare.md](m3_compare.md) 顶部作废声明）。此外 `steps`（19/22）来自旧脚本计数/公式，不是 `trace.jsonl` 实测。下文数据揭示了一个**真实且重要**的产品信号：当输入全是高置信抽取句时，全量语义 Reviewer **0 拦截却消耗约 20,795 token**（v4-pro 复测）——这正是 P0 设计“选择性送审（`selective_reviewer`）”对照的动机。有效消融见 [p0_ablation.md](p0_ablation.md)。
+
 - 日期：2026-12-24
 - 背景：M3 发现 deepseek-flash 为混合推理模型，推理 token 挤占输出致大批量空回复。用户确认 M4 评估切换通用模型。
 - 接口实测可用模型：仅 `deepseek-flash` 与 `deepseek-v4-pro`（无纯非推理模型）。

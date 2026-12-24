@@ -1,5 +1,17 @@
 # M3 对照实验报告：单 Agent 基线 vs 四角色拆分
 
+> **⚠️ v1.0.1（P0）历史作废声明（先读这里，勿直接引用下文结论）**
+>
+> 经 P0 代码审计（见 `docs/failures.md` 案例 6 与 `docs/experiments/p0_ablation.md`），下文的实验设计与部分指标口径存在混淆，**不能作为“多 Agent 优于单 Agent”的因果证据**：
+> 1. **基线丢弃了自己抽出的 40 条全文结论**：基线代码调用 `SingleAgent.read_paper` 实际产出了 40 条全文候选（`read_claims: 40`），但对比时**没有使用它们**，而是调用 M1 `write_review` 仅用每篇摘要首句构造 **3 条摘要结论**送审。下文“28 vs 3（+25 条全文覆盖）”比较的是两个不同结论生成器产出的句子数，不是单/多角色阅读全文的能力差。
+> 2. **基线 steps=17 与延迟不可比**：基线 `steps` 来自公式推导而非 `trace.jsonl` 工具记录；基线 Reviewer 判分 `tokens=983` 与 M3 内部判分合并口径不对称，且当时解析/模型版本混杂。
+> 3. **“Reviewer 主动降级 12 条”实为乱码过滤**：这 12 条主要是 `sort=True` 双栏跨列拼接乱句，Reviewer 充当了解析乱码安全网（这一点是真实有效的安全网功能，但不能证明角色拆分优于同等解析的单 Agent）；M4 列感知修复后初始 40 条全是规则 `text=quote`，Reviewer 0 拦截却消耗约 2 万 token（见 `m4_model_compare.md`）。
+> 4. **`citation_precision=1.0` 是 `text=quote` 抽取式结论的平凡天花板**，不能衡量语义质量。
+>
+> 保留下文原始数字仅作项目演进历史存档。**有效对照请以同候选池、只替换 Reviewer 策略的 P0 消融为准：[docs/experiments/p0_ablation.md](p0_ablation.md)**。
+
+---
+
 - 日期：2026-12-23
 - 版本：v0.3.0（实验运行时 `__version__` 尚为 0.2.0，发布时 bump）
 - 协议：`docs/plans/m3.md` §4（**判分标准先固定再实现**，手册 §8.3 纪律）
