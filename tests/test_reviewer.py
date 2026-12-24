@@ -143,6 +143,48 @@ def test_batch_chunking_respects_config(tmp_path):
     assert all(v.action == "pass" for v in res.verdicts)
 
 
+def test_reviewer_non_supported_verdict_cannot_pass_and_attempts(tmp_path):
+    parsed = parsed_fixture(tmp_path)
+    payload = json.dumps({"verdicts": [
+        {"claim_id": "c-1", "verdict": "unsupported", "reason": "overstated", "action": "pass"}
+    ]})
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    rev = Reviewer(llm_config=cfg, llm_client=StubLLM(payload))
+    res = rev.review([claim()], {"arxiv:2502.01113": parsed})
+    v = res.verdicts[0]
+    assert v.verdict == "unsupported" and v.action == "revise"
+    assert v.semantic_checked is True  # model really judged unsupported
+    assert res.llm_attempts == 1 and res.llm_usage["attempts"] == 1
+
+
+def test_reviewer_missing_claim_id_semantic_checked_false(tmp_path):
+    parsed = parsed_fixture(tmp_path)
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    rev = Reviewer(llm_config=cfg, llm_client=StubLLM('{"verdicts": []}'))
+    res = rev.review([claim()], {"arxiv:2502.01113": parsed})
+    v = res.verdicts[0]
+    assert v.semantic_checked is False and v.action == "revise" and v.verdict == "insufficient_evidence"
+    assert res.llm_attempts == 1
+
+
+def test_reviewer_payload_includes_claim_type_and_prompt_rejects_text_equals_quote(tmp_path):
+    from paper_agent.agents.reviewer import _SYS_PROMPT
+    parsed = parsed_fixture(tmp_path)
+    payload = json.dumps({"verdicts": [
+        {"claim_id": "c-1", "verdict": "supported", "reason": "paraphrase supported", "action": "pass"}
+    ]})
+    cfg = load_llm_config(env={"DEEPSEEK_API_KEY": "sk-test"})
+    stub = StubLLM(payload)
+    rev = Reviewer(llm_config=cfg, llm_client=stub)
+    c = claim()
+    c = c.model_copy(update={"claim_type": "metric", "text": "The model reaches high accuracy on the benchmark."})
+    res = rev.review([c], {"arxiv:2502.01113": parsed})
+    sent = json.loads(stub.calls[0]["messages"][1]["content"])[0]
+    assert sent["claim_type"] == "metric"
+    assert "paraphrase" in _SYS_PROMPT.lower() and "claim_type" in _SYS_PROMPT
+    assert res.verdicts[0].action == "pass" and res.verdicts[0].semantic_checked is True
+
+
 def test_batch_one_call_per_paper(tmp_path):
     p1 = parsed_fixture(tmp_path)
     p2 = parse_pdf(make_pdf(tmp_path / "q.pdf", [["1 Introduction", QUOTE]]))
