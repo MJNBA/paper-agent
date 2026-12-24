@@ -24,14 +24,33 @@ Reviewer 直接对应 citation_precision 与 hallucination_rate 两个指标，�
 
 ## 编排拓扑
 
+实际实现（M3+，LangGraph `graph.py`）：arXiv + OpenAlex 双源（非 Semantic Scholar），Reviewer 打回循环≤2 轮，超预算截断留痕。
+
+```mermaid
+flowchart TD
+    Q[User Query] --> P[planner]
+    P --> S[searcher<br/>arXiv + OpenAlex 去重排序<br/>引用扩展 depth≤2]
+    S --> R[reader<br/>download_pdf / parse_pdf 列感知<br/>extract_claims 规则+LLM / gate]
+    R --> E[(Evidence Store<br/>SQLite + JSONL)]
+    E --> Y[synthesizer<br/>comparison.csv / review.md / papers.bib]
+    Y --> V[reviewer<br/>机械预检 + LLM 语义判定]
+    V -->|需重写 且 轮数<2| Y
+    V -->|通过 或 轮数到上限| F[finalize<br/>仍不通过→降级证据不足入局限]
+    F --> O[review.md / comparison.csv / papers.bib<br/>evidence.jsonl / review_report.jsonl / trace.jsonl]
+    S -.->|预算护栏: 工具调用/token/墙钟| F
+    R -.->|每篇前查预算| F
+```
+
+等价的线性视图：
+
 ```text
 User Query
   -> Planner（M3 前由单 agent 承担，M3 后作为图的入口节点）
-  -> Searcher（arXiv / Semantic Scholar / OpenAlex，去重与排序）
+  -> Searcher（arXiv / OpenAlex，去重与排序）
   -> Reader（download_pdf、parse_pdf、extract_claims）
   -> Evidence Store（SQLite + JSONL）
   -> Synthesizer（comparison、review）
-  -> Reviewer（引用核对，通过或打回）
+  -> Reviewer（引用核对，通过或打回≤2轮）
   -> Markdown / BibTeX / Eval Report
 ```
 
