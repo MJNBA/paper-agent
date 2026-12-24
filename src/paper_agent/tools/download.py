@@ -260,6 +260,8 @@ class PdfDownloader:
         Raises ``httpx.TimeoutException`` / ``httpx.TransportError`` for outer retry.
         """
         current = url
+        chain_start = self._monotonic()
+        budget = float(self.limits.pdf_download_total_timeout_s)
         for hop in range(self.limits.max_redirects + 1):
             reason = self._check_target(current, check_dns=True)
             if reason is not None:
@@ -316,6 +318,19 @@ class PdfDownloader:
                 buf = bytearray()
                 for chunk in resp.iter_bytes():
                     buf.extend(chunk)
+                    # Enforce TOTAL wall-clock budget in addition to httpx inactivity timeout:
+                    # a slow-trickle server delivering 1 KB every few seconds never trips the
+                    # per-read timeout, and would otherwise occupy a worker indefinitely.
+                    if self._monotonic() - chain_start > budget:
+                        return None, hdrs, None, None, ToolError(
+                            type="timeout",
+                            message=(
+                                f"PDF download exceeded total wall-clock budget "
+                                f"({budget:.0f}s; {len(buf)} bytes received so far); "
+                                "aborting slow-trickle transfer"
+                            ),
+                            retryable=False,
+                        )
                     if len(buf) > self.limits.max_pdf_bytes:
                         return None, hdrs, None, None, ToolError(
                             type="too_large",

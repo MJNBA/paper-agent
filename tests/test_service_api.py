@@ -397,3 +397,69 @@ def test_cli_serve_parser_registered():
 
     args = build_parser().parse_args(["serve", "--host", "127.0.0.1", "--port", "8123"])
     assert args.command == "serve" and args.host == "127.0.0.1" and args.port == 8123
+
+
+def test_sse_stream_toctou_commit_between_polls_never_loses_task_end():
+    """Deterministic regression for TOCTOU: commit lands right before get() sees status."""
+    import asyncio
+    from paper_agent.service.api import stream_survey_events
+
+    committed_box = [False]
+    state = {"gets": 0}
+    call_order = []
+
+    pre_events = [
+        {"id": 1, "event_type": "task_queued", "data": {"task_id": "t1"}, "created_at": 1.0},
+        {"id": 2, "event_type": "stage", "data": {"stage": "reader"}, "created_at": 2.0},
+        {"id": 3, "event_type": "tool", "data": {"tool": "download_pdf"}, "created_at": 3.0},
+    ]
+    end_event = {"id": 4, "event_type": "task_end", "data": {"status": "succeeded"}, "created_at": 4.0}
+
+    class FakeQueue:
+        def get(self, tid):
+            state["gets"] += 1
+            call_order.append("get")
+            # Simulate worker committing status+task_end in one transaction right
+            # between our previous events_since() and this get().
+            if state["gets"] >= 2:
+                committed_box[0] = True
+            return {"task_id": tid, "status": "succeeded" if committed_box[0] else "running"}
+
+        def events_since(self, tid, after_id=0, limit=200):
+            call_order.append("events_since")
+            visible = (pre_events + [end_event]) if committed_box[0] else pre_events
+            return [e for e in visible if e["id"] > after_id]
+
+    fq = FakeQueue()
+
+    async def is_disc():
+        return False
+
+    async def collect():
+        out = []
+        async for frame in stream_survey_events(
+            fq, "t1", last_id=0, is_disconnected=is_disc,
+            poll_s=0.0, keepalive_s=1000.0, max_stream_s=60.0,
+        ):
+            out.append(frame)
+        return out
+
+    frames = asyncio.run(collect())
+    text = "".join(frames)
+    assert "event: task_end" in text and "id: 4\n" in text
+    assert "id: 1\n" in text and "id: 3\n" in text  # pre-existing events also delivered once
+    # Each poll iteration reads get() BEFORE events_since().
+    pairs = list(zip(call_order[0::2], call_order[1::2]))
+    assert all(p == ("get", "events_since") for p in pairs)
+
+    # Also verify Last-Event-ID already past task_end closes immediately with empty body.
+    committed_box[0] = True
+    state["gets"] = 5
+    call_order.clear()
+    async def collect_empty():
+        out = []
+        async for frame in stream_survey_events(fq, "t1", last_id=99, is_disconnected=is_disc):
+            out.append(frame)
+        return out
+    assert asyncio.run(collect_empty()) == []
+

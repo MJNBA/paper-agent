@@ -328,3 +328,42 @@ def test_host_limiter_thread_safe_serialization():
         t.join()
     # 5 slots reserved at 0.0, 0.1, 0.2, 0.3, 0.4 -> monotonic reaches at least +0.4.
     assert clock.monotonic() - start >= 0.4 - 1e-9
+
+
+def test_slow_trickle_stream_aborts_at_wall_clock_budget_without_retry(tmp_path):
+    lims = load_limits(env={"PAPER_AGENT_PDF_DOWNLOAD_TOTAL_TIMEOUT_S": "30"})
+    assert lims.pdf_download_total_timeout_s == 30.0
+
+    clock_now = [0.0]
+    sleeps: list[float] = []
+    calls: list[str] = []
+
+    class _SlowStream(httpx.SyncByteStream):
+        def __iter__(self):
+            # Each chunk arrives after 15s of simulated trickling: per-read inactivity
+            # timeout is satisfied between chunks, but total 30s budget must abort.
+            for i in range(20):
+                clock_now[0] += 15.0
+                yield b"%PDF-1.4 fake body chunk " + str(i).encode()
+
+    def handler(request):
+        calls.append(str(request.url))
+        return httpx.Response(200, headers={"content-type": "application/pdf"}, stream=_SlowStream())
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    dl = PdfDownloader(
+        limits=lims,
+        client=client,
+        sleep=lambda s: sleeps.append(s),
+        monotonic=lambda: clock_now[0],
+        cache_root=tmp_path / "pdfs",
+    )
+    res = dl.download("https://arxiv.org/pdf/2501.00001")
+    assert res.error is not None
+    assert res.error.type == "timeout"
+    assert res.error.retryable is False  # never multiply 90s slow-trickle by retries
+    assert res.error.attempts == 1
+    assert len(calls) == 1 and sleeps == []
+    assert res.path is None
+    # Partial bytes must never be persisted as a cached PDF.
+    assert not list((tmp_path / "pdfs").glob("*.pdf"))

@@ -63,6 +63,53 @@ def _format_sse(ev: dict) -> str:
     )
 
 
+async def stream_survey_events(
+    queue: TaskQueue,
+    task_id: str,
+    last_id: int = 0,
+    is_disconnected=None,
+    *,
+    poll_s: float = 0.2,
+    keepalive_s: float = 15.0,
+    max_stream_s: float = 3600.0,
+):
+    """Async generator yielding SSE frames until terminal state is completely drained.
+
+    Ordering invariant (prevents TOCTOU premature EOF): read ``status`` BEFORE
+    ``events_since``. Every terminal transition commits ``status`` and the ``task_end``
+    event in ONE SQLite transaction (commit time C). If ``status`` is observed terminal
+    at time T0, then C <= T0, so ``events_since`` executed later at T1 > T0 has snapshot
+    time >= C and must include ``task_end`` (unless already yielded, since ``last_id``
+    only advances over yielded events). Querying ``events_since`` first and ``get``
+    second is UNSAFE: a commit landing between the two queries makes an old empty event
+    list pair with a new terminal status, truncating the last event.
+    """
+    start = time.monotonic()
+    last_send = start
+    while True:
+        if is_disconnected is not None and await is_disconnected():
+            return
+        task = queue.get(task_id)
+        is_terminal = task is None or task["status"] in TERMINAL_STATUSES
+        events = queue.events_since(task_id, after_id=last_id, limit=200)
+        if events:
+            for ev in events:
+                last_id = ev["id"]
+                last_send = time.monotonic()
+                yield _format_sse(ev)
+            continue
+        if is_terminal:
+            return
+        now = time.monotonic()
+        if now - start > max_stream_s:
+            yield ": max stream duration reached\n\n"
+            return
+        if now - last_send >= keepalive_s:
+            yield ": keepalive\n\n"
+            last_send = now
+        await asyncio.sleep(poll_s)
+
+
 def _public_task(t: dict | None) -> dict | None:
     if t is None:
         return None
@@ -84,10 +131,10 @@ def create_app(
     *,
     queue: TaskQueue | None = None,
     task_db_path: Path | str | None = None,
-    out_root: Path | str = Path("outputs/paper-agent"),
-    evidence_db_path: Path | str = Path(".cache/evidence.sqlite"),
-    pdf_cache_root: Path | str = Path(".cache/pdfs"),
-    llm_cache_db_path: Path | str = Path(".cache/llm_cache.sqlite"),
+    out_root: Path | str | None = None,
+    evidence_db_path: Path | str | None = None,
+    pdf_cache_root: Path | str | None = None,
+    llm_cache_db_path: Path | str | None = None,
     limits: Limits | None = None,
     service_options: ServiceOptions | None = None,
     llm_config: LLMConfig | None = None,
@@ -100,6 +147,16 @@ def create_app(
 ) -> FastAPI:
     limits = limits or load_limits()
     ropts = service_options or load_service_options()
+    out_root = Path(out_root or os.environ.get("PAPER_AGENT_SERVICE_OUT_ROOT", "outputs/paper-agent"))
+    evidence_db_path = Path(
+        evidence_db_path or os.environ.get("PAPER_AGENT_SERVICE_EVIDENCE_DB", ".cache/evidence.sqlite")
+    )
+    pdf_cache_root = Path(
+        pdf_cache_root or os.environ.get("PAPER_AGENT_PDF_CACHE_ROOT", ".cache/pdfs")
+    )
+    llm_cache_db_path = Path(
+        llm_cache_db_path or os.environ.get("PAPER_AGENT_LLM_CACHE_DB", ".cache/llm_cache.sqlite")
+    )
     metrics = create_metrics_bundle()
     if queue is None:
         dbp = task_db_path or os.environ.get("PAPER_AGENT_TASK_DB", ".cache/tasks.sqlite")
@@ -123,8 +180,8 @@ def create_app(
             circuit_breaker=cb,
             llm_cache=llm_cache,
             out_root=out_root,
-            db_path=evidence_db_path,
-            pdf_cache_root=pdf_cache_root,
+            db_path=Path(evidence_db_path),
+            pdf_cache_root=Path(pdf_cache_root),
             searcher=searcher,
             downloader=downloader,
             task_fn=task_fn,
@@ -238,36 +295,14 @@ def create_app(
         keepalive_s = float(ropts.sse_keepalive_s)
         poll_s = float(ropts.sse_poll_interval_s)
 
-        async def stream():
-            nonlocal last_id
-            start = time.monotonic()
-            last_send = start
-            while True:
-                if await request.is_disconnected():
-                    return
-                events = queue.events_since(task_id, after_id=last_id, limit=200)
-                if events:
-                    for ev in events:
-                        last_id = ev["id"]
-                        last_send = time.monotonic()
-                        yield _format_sse(ev)
-                    continue  # drain completely before checking terminal status
-                task = queue.get(task_id)
-                if task is None or task["status"] in TERMINAL_STATUSES:
-                    # task_end is written in the same transaction as terminal status,
-                    # so empty events_since() + terminal status proves stream is complete.
-                    return
-                now = time.monotonic()
-                if now - start > max_stream_s:
-                    yield ": max stream duration reached\n\n"
-                    return
-                if now - last_send >= keepalive_s:
-                    yield ": keepalive\n\n"
-                    last_send = now
-                await asyncio.sleep(poll_s)
-
         return StreamingResponse(
-            stream(),
+            stream_survey_events(
+                queue, task_id, last_id,
+                is_disconnected=request.is_disconnected,
+                poll_s=poll_s,
+                keepalive_s=keepalive_s,
+                max_stream_s=max_stream_s,
+            ),
             media_type="text/event-stream",
             headers={
                 "Cache-Control": "no-cache",

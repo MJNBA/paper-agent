@@ -49,6 +49,7 @@ class Limits:
     llm_circuit_cooldown_s: float = 60.0
     max_redirects: int = 5
     pdf_cache_ttl_s: float = 604800.0
+    pdf_download_total_timeout_s: float = 120.0
 
 
 def load_limits(env: Mapping[str, str] | None = None) -> Limits:
