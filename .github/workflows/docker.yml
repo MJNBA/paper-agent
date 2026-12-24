@@ -71,7 +71,7 @@ jobs:
           base = "http://127.0.0.1:8000"
           payload = json.dumps({
               "query": "graph retrieval augmented generation",
-              "top_k": 1,
+              "top_k": 3,
               "no_llm": True,
           }).encode("utf-8")
           req = urllib.request.Request(
@@ -97,11 +97,25 @@ jobs:
           if last is None or last["status"] != "succeeded":
               raise SystemExit(f"container task did not succeed: {last}")
 
-          for name in ("review.md", "evidence.jsonl", "comparison.csv", "papers.bib"):
+          result_info = last.get("result") or {}
+          print(f"result papers={result_info.get('papers')} active_claims={result_info.get('active_claims')} paper_errors={result_info.get('paper_errors')} source_errors={result_info.get('source_errors')}", flush=True)
+
+          with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/artifacts/review.md", timeout=20) as r:
+              md = r.read().decode("utf-8")
+          assert md.startswith("#") and len(md) > 200, "review.md missing sections"
+
+          for name in ("review.md", "comparison.csv", "papers.bib"):
               with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/artifacts/{name}", timeout=20) as r:
                   data = r.read()
               assert len(data) > 0, f"empty artifact {name}"
               print(f"artifact {name}: {len(data)} bytes", flush=True)
+
+          with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/artifacts/evidence.jsonl", timeout=20) as r:
+              ev_lines = [ln for ln in r.read().decode("utf-8").splitlines() if ln.strip()]
+          for ln in ev_lines:
+              item = json.loads(ln)
+              assert item["evidence"]["quote"] and int(item["evidence"]["page"]) >= 1
+          print(f"evidence.jsonl valid JSONL items: {len(ev_lines)}", flush=True)
 
           with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/events", timeout=20) as r:
               sse_text = r.read().decode("utf-8")

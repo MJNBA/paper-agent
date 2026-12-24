@@ -8,6 +8,7 @@ import httpx
 from helpers import make_client
 from pdf_helpers import make_pdf
 
+from paper_agent import __version__
 from paper_agent.agents.reviewer import ReviewResult
 from paper_agent.config import load_limits, load_llm_config
 from paper_agent.graph import run_survey
@@ -217,7 +218,7 @@ def test_forced_demotion_final_outputs_and_comparison_active_only(tmp_path):
     assert len(_tool_calls(res.out_dir)) == res.steps
     run_start = [json.loads(x) for x in res.paths["trace"].read_text(encoding="utf-8").splitlines()
                  if '"run_start"' in x][0]
-    assert run_start["agent"] == "graph@v1.0.1"
+    assert run_start["agent"] == f"graph@v{__version__}"
     assert res.paths["rejected"].exists()
     assert res.tokens_used == res.extraction_tokens + res.review_tokens
 
