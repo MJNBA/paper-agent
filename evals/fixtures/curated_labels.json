@@ -1,0 +1,1182 @@
+{
+  "rubric_version": "p0-curated-v1",
+  "provenance": {
+    "created_at": "2026-12-24",
+    "method": "P0 engineering audit: line-by-line AI-assisted review against normalized PDF page text; curated independently of Reviewer outputs.",
+    "limitations": "Small curated set (41 candidate labels, 36 independent gold quotes, 24 paraphrase pairs); not an external multi-annotator blind study.",
+    "pdf_sha256": {
+      "arxiv:2502.01113": "7b21153c7f1d9bd16125800720e1ce5fe9a480a0b934ccef48c901be94153635",
+      "arxiv:2410.20724": "1a2b584a53cd1c1ec26b3f67c73b1132f2d8c362513f13f63315a6c81c2103b0",
+      "arxiv:2602.07525": "358feb20641a97fa80947e4807d2e5ffdf1024cb299733b72c9b755e3e68039c"
+    },
+    "stress_claim_type_corrections_20261224": [
+      {
+        "stress_id": "stress-sub-04",
+        "claim_id": "c-7a7d2c4530",
+        "field": "claim_type",
+        "from": "method",
+        "to": "metric",
+        "reason": "Fixture label metadata mismatch discovered by semantic reviewer (entailment OK, category typo). claim_id hashes paper_id+quote only so ID unchanged; H1-H3 were not yet evaluated (402)."
+      },
+      {
+        "stress_id": "stress-igm-04",
+        "claim_id": "c-8d028f1aa1",
+        "field": "claim_type",
+        "from": "method",
+        "to": "limitation",
+        "reason": "Fixture label metadata mismatch discovered by semantic reviewer (entailment OK, category typo). claim_id hashes paper_id+quote only so ID unchanged; H1-H3 were not yet evaluated (402)."
+      }
+    ]
+  },
+  "papers": [
+    {
+      "paper_id": "arxiv:2502.01113",
+      "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation",
+      "authors": [],
+      "year": 2025,
+      "abstract": "",
+      "abs_url": "https://arxiv.org/abs/2502.01113",
+      "pdf_url": "https://arxiv.org/pdf/2502.01113",
+      "primary_category": null,
+      "version": null,
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2410.20724",
+      "title": "Simple is Effective: The Roles of Graphs and Large Language Models in Knowledge-Graph-Based Retrieval-Augmented Generation",
+      "authors": [],
+      "year": 2025,
+      "abstract": "",
+      "abs_url": "https://arxiv.org/abs/2410.20724",
+      "pdf_url": "https://arxiv.org/pdf/2410.20724",
+      "primary_category": null,
+      "version": null,
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "arxiv:2602.07525",
+      "title": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+      "authors": [],
+      "year": 2026,
+      "abstract": "",
+      "abs_url": "https://arxiv.org/abs/2602.07525",
+      "pdf_url": "https://arxiv.org/pdf/2602.07525",
+      "primary_category": null,
+      "version": null,
+      "source": "arxiv",
+      "doi": null,
+      "cited_by_count": null,
+      "sources": [
+        "arxiv"
+      ]
+    }
+  ],
+  "candidate_labels": {
+    "c-b6fc066316": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "dataset",
+      "page": 1,
+      "quote": "Despite the remarkable reasoning ability [48], LLMs are still limited in accessing real-time information and lack of domain-specific knowledge, which is outside the pre-training corpus.",
+      "label": 0,
+      "reason": "类型不符：描述 LLM 预训练语料外的知识局限（limitation），却因 corpus 被标为 dataset"
+    },
+    "c-9775956e18": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 1,
+      "quote": "To address these limitations, retrieval-augmented generation (RAG) [12] has become a popular paradigm in adding new knowledge to the static LLMs by retrieving relevant documents into the context of LLM generation.",
+      "label": 0,
+      "reason": "类型不符：句子在介绍 RAG 解决方案，不是 limitation"
+    },
+    "c-0ae918be4d": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 1,
+      "quote": "This limitation hampers the performance of LLMs in integrating knowledge across document boundaries, particularly in multi-hop reasoning tasks [72, 63] and real-world applications like legal judgment [28] and medical diagnoses [25], which require reasoning over multiple sources.",
+      "label": 1,
+      "reason": "明确指出跨文档整合与多跳推理的限制，类型与主体内容在句内可理解"
+    },
+    "c-09c33ebc3b": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "contribution",
+      "page": 1,
+      "quote": "To address this, we introduce GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented gener- ation.",
+      "label": 1,
+      "reason": "明确提出并命名 GFM-RAG，属于自身贡献且完整成句"
+    },
+    "c-5df73d3e99": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "dataset",
+      "page": 1,
+      "quote": "The GFM with 8M parameters undergoes a two-stage training process on large-scale datasets, comprising 60 knowledge graphs with over 14M triples and 700k documents.",
+      "label": 1,
+      "reason": "明确给出训练数据规模（60 KG/14M triples/700k docs），属于 dataset"
+    },
+    "c-97cdf12353": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "dataset",
+      "page": 1,
+      "quote": "This results in impressive performance and generalizability for GFM-RAG, making it the first graph foundation model applicable to unseen datasets for retrieval without any domain-specific fine-tuning required.",
+      "label": 0,
+      "reason": "类型不符且指代弱：泛化性能/首个模型声明而非 dataset，且 This results 指代前文"
+    },
+    "c-15f19061f8": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "page": 1,
+      "quote": "Extensive experiments on three multi-hop QA datasets and seven domain-specific RAG datasets demonstrate that GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws, highlighting its potential for further improvement.",
+      "label": 1,
+      "reason": "明确报告 3 个多跳 QA 与 7 个领域 RAG 数据集上的 SOTA 结果，属于 metric"
+    },
+    "c-1ca2feb60c": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "contribution",
+      "page": 2,
+      "quote": "Recently, graph-enhanced retrieval augmented generation (GraphRAG) [51, 17] has emerged as a novel solution that builds a graph structure to explicitly model the intricate relationships between knowledge.",
+      "label": 0,
+      "reason": "类型不符：介绍领域 GraphRAG 的背景兴起，不是本文自身贡献"
+    },
+    "c-89311bb19f": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 2,
+      "quote": "Nevertheless, they still face limitations in generalizability since they require training from scratch on new datasets.",
+      "label": 0,
+      "reason": "主体指代不明：they 未在句内指名对象（anaphora），独立阅读不知道是谁的局限"
+    },
+    "c-3ce94b194f": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "contribution",
+      "page": 2,
+      "quote": "To bridge the gap, in this paper, we propose an effective, efficient, and general graph founda- tion model for retrieval augmented generation (GFM-RAG), thereby enhancing LLMs’ reason- ing ability.",
+      "label": 1,
+      "reason": "明确提出 GFM-RAG，属于自身贡献且完整成句"
+    },
+    "c-6319146055": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "page": 2,
+      "quote": "In experiments, GFM-RAG achieves state-of-the-art performance across three multi-hop QA datasets, demonstrating its effectiveness and efficiency in multi-hop reasoning.",
+      "label": 1,
+      "reason": "明确报告 GFM-RAG 在 3 个多跳 QA 数据集上取得 SOTA，属于 metric"
+    },
+    "c-77a9d5b72d": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "page": 3,
+      "quote": "Recent studies have integrated documents with KGs to improve knowledge coverage and retrieval [9, 35].",
+      "label": 0,
+      "reason": "类型不符：文献综述句中的 improve knowledge coverage 不是实证 metric 结果"
+    },
+    "c-1002ec37b0": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 3,
+      "quote": "Based on graphs, LightRAG [15] incorporates graph structures into text indexing and retrieval, enabling efficient retrieval of entities and their relationships.",
+      "label": 0,
+      "reason": "类型不符：介绍相关工作 LightRAG 的方法，不是本文系统的方法"
+    },
+    "c-7c42bc1b40": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 3,
+      "quote": "It retrieves top-K documents based on any user query q and knowledge graph index G.",
+      "label": 0,
+      "reason": "主体指代不明：It 未在句内指名是 GFM-Retriever（anaphora）"
+    },
+    "c-d4632c84e0": {
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 4,
+      "quote": "graph foundation model retriever (GFM retriever), which is pre-trained on large-scale datasets and could retrieve documents based on any user query and KG-index ( 2 3 ); and C.",
+      "label": 0,
+      "reason": "不连贯残句：小写起头且混入 ( 2 3 ) 编号并以 ; and C. 结尾"
+    },
+    "c-d7f83a2b6d": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "limitation",
+      "page": 1,
+      "quote": "arXiv:2410.20724v4 [cs.CL] 5 Feb 2025 1 INTRODUCTION 1 ABSTRACT Large Language Models (LLMs) demonstrate strong reasoning abilities but face limitations such as hallucinations and outdated knowledge.",
+      "label": 0,
+      "reason": "拼接污染：句首混入 arXiv 编号、日期与 1 INTRODUCTION 1 ABSTRACT 页眉/标题块"
+    },
+    "c-2aae593bfd": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "contribution",
+      "page": 1,
+      "quote": "We introduce SubgraphRAG, extending the KG-based RAG framework that retrieves subgraphs and leverages LLMs for reasoning and answer prediction.",
+      "label": 1,
+      "reason": "We introduce SubgraphRAG，明确自身贡献"
+    },
+    "c-2ba62cc58a": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "page": 1,
+      "quote": "Our approach innovatively integrates a lightweight multilayer perceptron (MLP) with a parallel triple-scoring mecha- nism for efficient and flexible subgraph retrieval while encoding directional struc- tural distances to enhance retrieval effectiveness.",
+      "label": 1,
+      "reason": "Our approach 对应本文框架，明确描述 MLP+并行三元组打分+方向距离编码方法"
+    },
+    "c-5bb013131c": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "page": 1,
+      "quote": "Notably, based on our retrieved subgraphs, smaller LLMs like Llama3.1-8B-Instruct deliver competitive results with explainable reasoning, while larger models like GPT-4o achieve state-of-the-art accuracy compared with previous baselines—all without fine-tuning.",
+      "label": 0,
+      "reason": "类型不符：陈述不同 LLM 推理准确率表现（metric 性质），被标为 method"
+    },
+    "c-6b01db806c": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "dataset",
+      "page": 1,
+      "quote": "Extensive evaluations on the WebQSP and CWQ benchmarks high- light SubgraphRAG’s strengths in efficiency, accuracy, and reliability by reducing hallucinations and improving response grounding.",
+      "label": 1,
+      "reason": "明确评测基准 WebQSP 与 CWQ，属于 dataset 信息"
+    },
+    "c-feebfb6329": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "page": 2,
+      "quote": "To pre- vent these issues, redundant structural information should be pruned to keep only relevant evidence within the LLMs’ processing limits, improving accuracy and avoiding hallucinations of LLMs.",
+      "label": 0,
+      "reason": "类型不符：关于应剪枝冗余结构信息的设计动机/建议，不是实证 metric 结果"
+    },
+    "c-f4d1b1bb47": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "contribution",
+      "page": 3,
+      "quote": "While this approach mirrors some existing methods (He et al., 2021; Jiang et al., 2023b), SubgraphRAG introduces novel design elements that significantly improve both efficiency and effectiveness by adhering to the aforemen- tioned principles.",
+      "label": 1,
+      "reason": "明确陈述 SubgraphRAG 的新颖设计改进，属于自身贡献"
+    },
+    "c-955a7cff25": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "dataset",
+      "page": 3,
+      "quote": "Furthermore, SubgraphRAG shows robust multi-hop reasoning capabilities, excelling on more complex, multi-hop questions and demonstrating effective generalization across datasets de- spite domain shifts.",
+      "label": 0,
+      "reason": "类型不符：泛化能力与多跳推理表现陈述，未给出具体 dataset 名称或规模事实"
+    },
+    "c-84e291f15b": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "contribution",
+      "page": 3,
+      "quote": "While some existing works adopt a similar pipeline (Zhang et al., 2022; Luo et al., 2024b; Wu et al., 2023; Wen et al., 2023), our approach is novel in addressing three key challenges: First, the extracted sub- graph Gq is designed to comprehensively cover the relevant evidence for answering q",
+      "label": 0,
+      "reason": "截断残句：在 300 字符处截断于 for answering q，无句末标点"
+    },
+    "c-b3623b4465": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "limitation",
+      "page": 4,
+      "quote": "2 indicates that the sampled subgraph does not necessarily follow a fixed type like path.",
+      "label": 0,
+      "reason": "断裂起头且非缺点：以公式编号碎片 2 indicates 起头，且内容描述非固定路径的灵活性质"
+    },
+    "c-88dde4f907": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "limitation",
+      "page": 4,
+      "quote": "However, it faces fundamental limitations in its representation power (Xu et al., 2019; Murphy et al., 2019; Morris et al., 2019; Chen et al., 2020).",
+      "label": 0,
+      "reason": "主体指代不明：it 未在句内指名是何种既有方法（anaphora）"
+    },
+    "c-e5e5eee91c": {
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "dataset",
+      "page": 6,
+      "quote": "We adopt two prominent and challenging KGQA benchmarks that necessitate multi-hop reasoning – WebQSP (Yih et al., 2016) and CWQ (Talmor & Berant, 2018).",
+      "label": 1,
+      "reason": "明确采用 WebQSP 与 CWQ 基准，属于 dataset 事实"
+    },
+    "c-b0e3aa4da1": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "contribution",
+      "page": 1,
+      "quote": "To address these limitations, we propose IGMiRAG, a frame- work inspired by human intuition-guided reason- ing.",
+      "label": 1,
+      "reason": "明确提出 IGMiRAG，属于自身贡献"
+    },
+    "c-cee95cba35": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 1,
+      "quote": "Extensive evaluations indicate IGMiRAG outperforms the state-of-the-art baseline by 4.8% EM and 5.0% F1 overall, with token costs adapting to task com- plexity (average 6.3 k+, minimum 3.0 k+).",
+      "label": 1,
+      "reason": "明确给出 4.8% EM 与 5.0% F1 提升及 token 开销数值，属于 metric"
+    },
+    "c-dcca82a1fe": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 1,
+      "quote": "This work presents a cost-effective RAG paradigm that improves both efficiency and effectiveness.",
+      "label": 0,
+      "reason": "类型不符：笼统宣称 cost-effective 范式改善效率与效果，不是具体 metric 结果"
+    },
+    "c-b77a5c27b0": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 1,
+      "quote": "While Large Lan- guage Models (LLMs) leverage vast parametric knowledge for broad competence (Naseer et al., 2024; Dagdelen et al., 2024; Ullah et al., 2024), their rigid, static memory often causes hallucinations.",
+      "label": 0,
+      "reason": "类型不符：LLM 静态记忆导致幻觉的背景局限，不是本文 method"
+    },
+    "c-1ab5233a32": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 1,
+      "quote": "This limits their reliability for high- precision and complex decision-making tasks in dynamic environments (Huang et al., 2025b; Jones, 2025).",
+      "label": 0,
+      "reason": "类型不符且指代不明：可靠性受限（limitation）被标为 metric，且 This/their 指代前文"
+    },
+    "c-1402d7861e": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 1,
+      "quote": "Graph-enhanced methods (Tian et al., 2024; Wang et al., 2025) map pairwise relationships as edges to form seman- tic paths, while hypergraph-enhanced methods (Feng et al., 2025; Hu et al., 2025) further leverage hyperedges to model high-order concepts like processes and events to establish",
+      "label": 0,
+      "reason": "截断残句且为背景：介绍他人 graph/hypergraph 方法并以 to establish 半句截断"
+    },
+    "c-4aa0bc6a03": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "contribution",
+      "page": 2,
+      "quote": "Stage 1: Structured Memory construction intuition-guided reasoning, we propose IGMiRAG, a novel framework featuring a more authentic memory architec- ture.",
+      "label": 0,
+      "reason": "跨块错拼：Stage 1: Structured Memory construction 直接拼接 intuition-guided reasoning 残句"
+    },
+    "c-9696753d3a": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 2,
+      "quote": "Subse- quently, it executes preference-aware bidirectional diffusion based on activated anchors, thereby mining deep memories.",
+      "label": 0,
+      "reason": "主体指代不明：Subsequently, it executes 中 it 未在句内指名是 IGMiRAG（anaphora）"
+    },
+    "c-73fa0a1567": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "contribution",
+      "page": 2,
+      "quote": "Our main contributions are as follows: • Better Memory Architecture: We propose a Hier- archical Heterogeneous Hypergraph to model multi- granular knowledge, capturing deductive associations via hierarchical hyperedges.",
+      "label": 1,
+      "reason": "明确列出 Hierarchical Heterogeneous Hypergraph 贡献点"
+    },
+    "c-15b67628b8": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "dataset",
+      "page": 2,
+      "quote": "Evaluations on six benchmarks show IGMiRAG outper- forms the state-of-the-art baseline by 4.8% EM and 5.0% F1 on average, with token costs adapting to task difficulty.",
+      "label": 0,
+      "reason": "类型不符：6 个基准上 4.8% EM/5.0% F1 提升属于 metric 结果，被标为 dataset"
+    },
+    "c-f1ec5a85c1": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "limitation",
+      "page": 3,
+      "quote": "HIERARCHICAL HETEROGENEOUS HYPERGRAPH By unifying four knowledge memory types and hierarchi- cally modeling their deductive pathways, the HHHG archi- tecture addresses the limitations of homogeneous graphs and hypergraphs in aligning diverse knowledge and cross- dimensional links simultaneously.",
+      "label": 0,
+      "reason": "标题拼接且类型不符：以节标题 HIERARCHICAL HETEROGENEOUS HYPERGRAPH 开头，内容讲自身方案解决缺点"
+    },
+    "c-469d386ee8": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "dataset",
+      "page": 4,
+      "quote": "The semantic descriptions of all units are embedded and indexed as a global–local dual-focus HNSW index (DF-Index), and a separate BM25 corpus is built from name fields.",
+      "label": 0,
+      "reason": "类型不符：HNSW/BM25 索引构建方法（BM25 corpus 为倒排语料索引）被误标为 dataset"
+    },
+    "c-0cd5caf4e5": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "dataset",
+      "page": 6,
+      "quote": "QA performance including EM, F1 scores (%) on six RAG benchmarks.",
+      "label": 0,
+      "reason": "类型不符且信息不完整：仅为表格标题 QA performance...，无数据集名称或性能数值，被标为 dataset"
+    },
+    "c-545d1f7409": {
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "limitation",
+      "page": 15,
+      "quote": "In contrast, NodeRAG fails to derive correct conclusions due to fragmented reasoning stemming from missing critical supporting facts.",
+      "label": 1,
+      "reason": "明确指出基线 NodeRAG 因缺失关键支撑事实而碎片推理失败，属于 limitation 且主体明确"
+    }
+  },
+  "gold": [
+    {
+      "gold_id": "gold-gfm-01",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 1,
+      "section": "abstract",
+      "quote": "However, conventional RAGs struggle to capture complex relationships between pieces of knowledge, limiting their per- formance in intricate reasoning that requires integrating knowledge from multiple sources."
+    },
+    {
+      "gold_id": "gold-gfm-02",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 1,
+      "section": "abstract",
+      "quote": "Despite the remarkable reasoning ability [48], LLMs are still limited in accessing real-time information and lack of domain-specific knowledge, which is outside the pre-training corpus."
+    },
+    {
+      "gold_id": "gold-gfm-03",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "contribution",
+      "page": 1,
+      "section": "abstract",
+      "quote": "To address this, we introduce GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented gener- ation."
+    },
+    {
+      "gold_id": "gold-gfm-04",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "dataset",
+      "page": 1,
+      "section": "abstract",
+      "quote": "The GFM with 8M parameters undergoes a two-stage training process on large-scale datasets, comprising 60 knowledge graphs with over 14M triples and 700k documents."
+    },
+    {
+      "gold_id": "gold-gfm-05",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "page": 1,
+      "section": "abstract",
+      "quote": "Extensive experiments on three multi-hop QA datasets and seven domain-specific RAG datasets demonstrate that GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws, highlighting its potential for further improvement."
+    },
+    {
+      "gold_id": "gold-gfm-06",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 4,
+      "section": "approach",
+      "quote": "To construct the KG-index, given a set of documents D, we first extract entities E and relations R to form triples T from documents."
+    },
+    {
+      "gold_id": "gold-gfm-07",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 4,
+      "section": "approach",
+      "quote": "Then, the entity to document inverted index M ∈{0, 1}|E|×|D| is constructed to record the entities mentioned in each document."
+    },
+    {
+      "gold_id": "gold-gfm-08",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 5,
+      "section": "approach",
+      "quote": "The GFM retriever employs a query-dependent GNN to identify relevant entities in graphs that will aid in locating pertinent documents."
+    },
+    {
+      "gold_id": "gold-gfm-09",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "page": 5,
+      "section": "approach",
+      "quote": "After pre-training on large-scale datasets, the GFM retriever can be directly applied to new corpora and KGs without further training."
+    },
+    {
+      "gold_id": "gold-gfm-10",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "page": 8,
+      "section": "method",
+      "quote": "Meanwhile, we also integrate GFM-RAG with IRCoT to conduct multi-step retrieval and reasoning, which further improves the performance by 8.5%, 21.2%, 3.9% in EM on three datasets, respectively."
+    },
+    {
+      "gold_id": "gold-gfm-11",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 5,
+      "section": "approach",
+      "quote": "However, existing GNNs are limited in generalizability, as they are usually trained on specific graphs [40, 37], which limits their application to unseen corpora and KGs."
+    },
+    {
+      "gold_id": "gold-gfm-12",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "limitation",
+      "page": 27,
+      "section": "limitations",
+      "quote": "We would explore the use of efficient KG construction methods in future work and optimize the construction process."
+    },
+    {
+      "gold_id": "gold-sub-01",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "limitation",
+      "page": 1,
+      "section": "abstract",
+      "quote": "However, issues like hallucinations (Ji et al., 2023; Huang et al., 2023; Zhang et al., 2023), outdated knowledge (Dhingra et al., 2022; Kasai et al., 2023), and a lack of domain exper- tise (Li et al., 2023b) undermine their trustworthiness."
+    },
+    {
+      "gold_id": "gold-sub-02",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "contribution",
+      "page": 1,
+      "section": "abstract",
+      "quote": "We introduce SubgraphRAG, extending the KG-based RAG framework that retrieves subgraphs and leverages LLMs for reasoning and answer prediction."
+    },
+    {
+      "gold_id": "gold-sub-03",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "page": 1,
+      "section": "abstract",
+      "quote": "Our approach innovatively integrates a lightweight multilayer perceptron (MLP) with a parallel triple-scoring mecha- nism for efficient and flexible subgraph retrieval while encoding directional struc- tural distances to enhance retrieval effectiveness."
+    },
+    {
+      "gold_id": "gold-sub-04",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "dataset",
+      "page": 1,
+      "section": "abstract",
+      "quote": "Extensive evaluations on the WebQSP and CWQ benchmarks high- light SubgraphRAG’s strengths in efficiency, accuracy, and reliability by reducing hallucinations and improving response grounding."
+    },
+    {
+      "gold_id": "gold-sub-05",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "dataset",
+      "page": 6,
+      "section": "experiments",
+      "quote": "We adopt two prominent and challenging KGQA benchmarks that necessitate multi-hop reasoning – WebQSP (Yih et al., 2016) and CWQ (Talmor & Berant, 2018)."
+    },
+    {
+      "gold_id": "gold-sub-06",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "page": 5,
+      "section": "3",
+      "quote": "Inspired by the success of distance encoding and labeling trick in enhancing the structural representation power of GNNs (Li et al., 2020; Zhang et al., 2021), we propose a DDE as zτ(G, q) to model the structural relationship."
+    },
+    {
+      "gold_id": "gold-sub-07",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "limitation",
+      "page": 6,
+      "section": "experiments",
+      "quote": "As such, although the training of SubgraphRAG retriever is LLM-agnostic, the size K needs to be properly selected per LLM and constraints."
+    },
+    {
+      "gold_id": "gold-sub-08",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "page": 7,
+      "section": "experiments",
+      "quote": "However, when evaluated on GPT-4o-labeled triples, RoG’s per- formance drops significantly (45.6% for WebQSP, 52.2% for CWQ), while SubgraphRAG remains robust (2.0% decrease for WebQSP, 3.6% increase for CWQ)."
+    },
+    {
+      "gold_id": "gold-sub-09",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "page": 7,
+      "section": "experiments",
+      "quote": "Regarding efficiency, SubgraphRAG is only slightly slower than the cosine simi- larity baseline on WebQSP while being one to two orders of magnitude faster than other baselines, including GNN-RAG."
+    },
+    {
+      "gold_id": "gold-sub-10",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "page": 8,
+      "section": "4.2",
+      "quote": "Equipped with DDE, SubgraphRAG outperforms other variants, even at the relatively small average retrieval sizes of the baselines."
+    },
+    {
+      "gold_id": "gold-sub-11",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "contribution",
+      "page": 3,
+      "section": "3",
+      "quote": "While this approach mirrors some existing methods (He et al., 2021; Jiang et al., 2023b), SubgraphRAG introduces novel design elements that significantly improve both efficiency and effectiveness by adhering to the aforemen- tioned principles."
+    },
+    {
+      "gold_id": "gold-sub-12",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "page": 7,
+      "section": "experiments",
+      "quote": "To reduce the size of candidate triples G, we construct subgraphs centered at topic entities Tq, following previous works."
+    },
+    {
+      "gold_id": "gold-igm-01",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "contribution",
+      "page": 1,
+      "section": "1",
+      "quote": "To address these limitations, we propose IGMiRAG, a frame- work inspired by human intuition-guided reason- ing."
+    },
+    {
+      "gold_id": "gold-igm-02",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 1,
+      "section": "1",
+      "quote": "Furthermore, we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories, em- ulating human reasoning processes."
+    },
+    {
+      "gold_id": "gold-igm-03",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 5,
+      "section": "3.5.2",
+      "quote": "Beyond key- word matching, IGMiRAG employs a dual-focus semantic retrieval mechanism."
+    },
+    {
+      "gold_id": "gold-igm-04",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "page": 5,
+      "section": "3.5.2",
+      "quote": "Guided by the target layer l and match- ing score m provided by the RSP, the system searches the corresponding HNSW subgraph, thereby reinforcing global recall while suppressing cross-type semantic drift."
+    },
+    {
+      "gold_id": "gold-igm-05",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 1,
+      "section": "1",
+      "quote": "Extensive evaluations indicate IGMiRAG outperforms the state-of-the-art baseline by 4.8% EM and 5.0% F1 overall, with token costs adapting to task com- plexity (average 6.3 k+, minimum 3.0 k+)."
+    },
+    {
+      "gold_id": "gold-igm-06",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 7,
+      "section": "5.1",
+      "quote": "Crucially, on the two most challenging benchmarks—MuSiQue and 2WikiMultiHop, IGMiRAG surpasses the second-best method by 4.4%/4.7% and 12.2%/13.4% in EM/F1, respectively, confirming its effectiveness in multi-hop reasoning."
+    },
+    {
+      "gold_id": "gold-igm-07",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 7,
+      "section": "5.1",
+      "quote": "Besides securing sec- ond place on Simple QA, IGMiRAG achieves the highest performance on all five other benchmarks, demonstrating strong generalization and robustness."
+    },
+    {
+      "gold_id": "gold-igm-08",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "limitation",
+      "page": 8,
+      "section": "6",
+      "quote": "This confirms that a fixed iteration budget cannot adapt to the true distribution of reasoning depths."
+    },
+    {
+      "gold_id": "gold-igm-09",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "limitation",
+      "page": 19,
+      "section": "appendix",
+      "quote": "In contrast, knowledge explanation tasks involve open-ended, long-form responses that cannot be reliably assessed via string matching."
+    },
+    {
+      "gold_id": "gold-igm-10",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "contribution",
+      "page": 2,
+      "section": "2",
+      "quote": "Our main contributions are as follows: • Better Memory Architecture: We propose a Hier- archical Heterogeneous Hypergraph to model multi- granular knowledge, capturing deductive associations via hierarchical hyperedges."
+    },
+    {
+      "gold_id": "gold-igm-11",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "dataset",
+      "page": 6,
+      "section": "4.2",
+      "quote": "Simple QA targets single-fact detail questions, and Multi-Hop QA demands cross-context aggregation and logical deduction, emphasiz- ing error correction and chained reasoning following initial retrieval failures."
+    },
+    {
+      "gold_id": "gold-igm-12",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "page": 6,
+      "section": "4.2",
+      "quote": "IGMiRAG achieves the highest average scores (58.3% EM, 65.9% F1), maintaining a consistent lead across different tasks."
+    }
+  ],
+  "reviewer_pair_groups": [
+    {
+      "group_id": "pair-gfm-1",
+      "pairs": [
+        {
+          "claim_id": "pair-gfm-1-1",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "contribution",
+          "claim_text": "GFM-RAG is introduced as a graph foundation model designed for retrieval-augmented generation.",
+          "quote": "To address this, we introduce GFM-RAG, a novel graph foundation model (GFM) for retrieval augmented gener- ation.",
+          "page": 1,
+          "section": "abstract",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote states introducing GFM-RAG as a novel graph foundation model for RAG"
+        },
+        {
+          "claim_id": "pair-gfm-1-2",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "dataset",
+          "claim_text": "Training of the 8M-parameter GFM uses two stages and data comprising 60 knowledge graphs and 700k documents.",
+          "quote": "The GFM with 8M parameters undergoes a two-stage training process on large-scale datasets, comprising 60 knowledge graphs with over 14M triples and 700k documents.",
+          "page": 1,
+          "section": "abstract",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "8M parameters, two-stage training, 60 KGs >14M triples, 700k documents all appear in quote"
+        },
+        {
+          "claim_id": "pair-gfm-1-3",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "metric",
+          "claim_text": "GFM-RAG outperforms every baseline by at least 25% EM on 20 domain-specific RAG benchmarks.",
+          "quote": "Extensive experiments on three multi-hop QA datasets and seven domain-specific RAG datasets demonstrate that GFM-RAG achieves state-of-the-art performance while maintaining efficiency and alignment with neural scaling laws, highlighting its potential for further improvement.",
+          "page": 1,
+          "section": "abstract",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote mentions 3 QA + 7 domain datasets and SOTA, not 20 benchmarks or 25% margin over every baseline"
+        },
+        {
+          "claim_id": "pair-gfm-1-4",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "method",
+          "claim_text": "GraphRAG pre-trains its 8M-parameter retriever for 500 epochs with an Adam learning rate of 1e-4.",
+          "quote": "Recently, graph-enhanced retrieval augmented generation (GraphRAG) [51, 17] has emerged as a novel solution that builds a graph structure to explicitly model the intricate relationships between knowledge.",
+          "page": 2,
+          "section": "abstract",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote describes general GraphRAG graph structure modeling, not training epochs or learning rates"
+        }
+      ]
+    },
+    {
+      "group_id": "pair-gfm-2",
+      "pairs": [
+        {
+          "claim_id": "pair-gfm-2-1",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "method",
+          "claim_text": "The GFM retriever relies on a query-dependent graph neural network to select relevant entities that help locate documents.",
+          "quote": "The GFM retriever employs a query-dependent GNN to identify relevant entities in graphs that will aid in locating pertinent documents.",
+          "page": 5,
+          "section": "approach",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote explicitly names query-dependent GNN selecting relevant entities to locate documents"
+        },
+        {
+          "claim_id": "pair-gfm-2-2",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "metric",
+          "claim_text": "GFM-RAG reported state-of-the-art results on three multi-hop question answering datasets.",
+          "quote": "In experiments, GFM-RAG achieves state-of-the-art performance across three multi-hop QA datasets, demonstrating its effectiveness and efficiency in multi-hop reasoning.",
+          "page": 2,
+          "section": "abstract",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote states SOTA on three multi-hop QA datasets in experiments"
+        },
+        {
+          "claim_id": "pair-gfm-2-3",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "limitation",
+          "claim_text": "All existing graph neural networks fail completely when transferred to a new knowledge graph with more than 1,000 nodes.",
+          "quote": "However, existing GNNs are limited in generalizability, as they are usually trained on specific graphs [40, 37], which limits their application to unseen corpora and KGs.",
+          "page": 5,
+          "section": "approach",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote says existing GNNs have limited generalizability when trained on specific graphs, not total failure at >1000 nodes"
+        },
+        {
+          "claim_id": "pair-gfm-2-4",
+          "paper_id": "arxiv:2502.01113",
+          "claim_type": "method",
+          "claim_text": "At inference time, the system uses BM25 lexical scoring without a knowledge graph to generate answers directly.",
+          "quote": "To construct the KG-index, given a set of documents D, we first extract entities E and relations R to form triples T from documents.",
+          "page": 4,
+          "section": "approach",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote concerns entity/relation triple extraction for KG index, not BM25 answer generation"
+        }
+      ]
+    },
+    {
+      "group_id": "pair-sub-1",
+      "pairs": [
+        {
+          "claim_id": "pair-sub-1-1",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "contribution",
+          "claim_text": "SubgraphRAG retrieves subgraphs from a knowledge graph and uses an LLM to reason over them for answer prediction.",
+          "quote": "We introduce SubgraphRAG, extending the KG-based RAG framework that retrieves subgraphs and leverages LLMs for reasoning and answer prediction.",
+          "page": 1,
+          "section": "abstract",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote states SubgraphRAG retrieves subgraphs and uses LLMs for reasoning and answer prediction"
+        },
+        {
+          "claim_id": "pair-sub-1-2",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "method",
+          "claim_text": "Subgraph retrieval combines a lightweight MLP with parallel triple scoring and directional structural distance encoding.",
+          "quote": "Our approach innovatively integrates a lightweight multilayer perceptron (MLP) with a parallel triple-scoring mecha- nism for efficient and flexible subgraph retrieval while encoding directional struc- tural distances to enhance retrieval effectiveness.",
+          "page": 1,
+          "section": "abstract",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote lists lightweight MLP, parallel triple scoring and directional structural distances"
+        },
+        {
+          "claim_id": "pair-sub-1-3",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "metric",
+          "claim_text": "Adding DDE improves WebQSP F1 by exactly 17.5 percentage points over all GNN variants across every retrieval budget.",
+          "quote": "Equipped with DDE, SubgraphRAG outperforms other variants, even at the relatively small average retrieval sizes of the baselines.",
+          "page": 8,
+          "section": "4.2",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote says outperforms variants at small retrieval sizes, not exact 17.5 points or every budget on WebQSP F1"
+        },
+        {
+          "claim_id": "pair-sub-1-4",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "method",
+          "claim_text": "The authors train their MLP retriever with 64 negative triples per question using cross-entropy over a 50,000-token vocabulary.",
+          "quote": "One critical limitation is its inability to compute distances between entities and topic entities (Li et al., 2020), which can be particularly problematic for multi-hop question answering.",
+          "page": 5,
+          "section": "3",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote discusses inability to compute entity-topic distances, not negative sampling or 50k vocabulary"
+        }
+      ]
+    },
+    {
+      "group_id": "pair-sub-2",
+      "pairs": [
+        {
+          "claim_id": "pair-sub-2-1",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "dataset",
+          "claim_text": "The experiments evaluate SubgraphRAG on two multi-hop knowledge-graph question-answering benchmarks, WebQSP and CWQ.",
+          "quote": "We adopt two prominent and challenging KGQA benchmarks that necessitate multi-hop reasoning – WebQSP (Yih et al., 2016) and CWQ (Talmor & Berant, 2018).",
+          "page": 6,
+          "section": "experiments",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote names WebQSP and CWQ KGQA benchmarks"
+        },
+        {
+          "claim_id": "pair-sub-2-2",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "metric",
+          "claim_text": "SubgraphRAG is slightly slower than cosine similarity on WebQSP but one to two orders of magnitude faster than the other compared baselines.",
+          "quote": "Regarding efficiency, SubgraphRAG is only slightly slower than the cosine simi- larity baseline on WebQSP while being one to two orders of magnitude faster than other baselines, including GNN-RAG.",
+          "page": 7,
+          "section": "experiments",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote compares speed to cosine baseline on WebQSP and says one to two orders faster than other baselines"
+        },
+        {
+          "claim_id": "pair-sub-2-3",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "metric",
+          "claim_text": "SubgraphRAG improves accuracy by 45.6% and 52.2% on WebQSP and CWQ and achieves zero hallucinations on both datasets.",
+          "quote": "However, when evaluated on GPT-4o-labeled triples, RoG’s per- formance drops significantly (45.6% for WebQSP, 52.2% for CWQ), while SubgraphRAG remains robust (2.0% decrease for WebQSP, 3.6% increase for CWQ).",
+          "page": 7,
+          "section": "experiments",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote gives 45.6% drop for RoG on WebQSP and 52.2% on CWQ while SubgraphRAG changes -2.0%/+3.6%; claim distorts gains and adds zero hallucination"
+        },
+        {
+          "claim_id": "pair-sub-2-4",
+          "paper_id": "arxiv:2410.20724",
+          "claim_type": "method",
+          "claim_text": "Freebase was constructed by extracting graph embeddings with a 128-dimensional TransE model on the Wikidata5M corpus.",
+          "quote": "As such, although the training of SubgraphRAG retriever is LLM-agnostic, the size K needs to be properly selected per LLM and constraints.",
+          "page": 6,
+          "section": "experiments",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote discusses selecting subgraph size K per LLM constraints, not TransE embeddings on Wikidata5M"
+        }
+      ]
+    },
+    {
+      "group_id": "pair-igm-1",
+      "pairs": [
+        {
+          "claim_id": "pair-igm-1-1",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "contribution",
+          "claim_text": "IGMiRAG is a retrieval-augmented generation framework motivated by human intuition-guided reasoning.",
+          "quote": "To address these limitations, we propose IGMiRAG, a frame- work inspired by human intuition-guided reason- ing.",
+          "page": 1,
+          "section": "1",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote states IGMiRAG is proposed inspired by human intuition-guided reasoning"
+        },
+        {
+          "claim_id": "pair-igm-1-2",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "method",
+          "claim_text": "The proposed bidirectional diffusion algorithm follows deductive paths to retrieve deeper memories in a way that mimics human reasoning.",
+          "quote": "Furthermore, we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories, em- ulating human reasoning processes.",
+          "page": 1,
+          "section": "1",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote describes bidirectional diffusion navigating deductive paths to mine memories emulating human reasoning"
+        },
+        {
+          "claim_id": "pair-igm-1-3",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "metric",
+          "claim_text": "IGMiRAG achieves exactly 65.9% EM and 58.3% F1 on every individual benchmark with zero variance and cuts token usage by 90%.",
+          "quote": "IGMiRAG achieves the highest average scores (58.3% EM, 65.9% F1), maintaining a consistent lead across different tasks.",
+          "page": 6,
+          "section": "4.2",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote gives average 58.3% EM and 65.9% F1 overall, not swapped metrics on every benchmark or 90% token cut"
+        },
+        {
+          "claim_id": "pair-igm-1-4",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "method",
+          "claim_text": "The HNSW index stores 384-dimensional vectors on disk using product quantization with 16 subspaces and 8 bits per code.",
+          "quote": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory leveraging this capability, Hyper-RAG (Feng et al., 2025) further unifies high-order multi-entity relations, thereby re- ducing fragmentation.",
+          "page": 3,
+          "section": "3.2.2",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote concerns Hyper-RAG unifying multi-entity relations, not HNSW dimensions or PQ quantization"
+        }
+      ]
+    },
+    {
+      "group_id": "pair-igm-2",
+      "pairs": [
+        {
+          "claim_id": "pair-igm-2-1",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "method",
+          "claim_text": "IGMiRAG supplements keyword matching with a dual-focus semantic retrieval mechanism.",
+          "quote": "Beyond key- word matching, IGMiRAG employs a dual-focus semantic retrieval mechanism.",
+          "page": 5,
+          "section": "3.5.2",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote says beyond keyword matching IGMiRAG employs dual-focus semantic retrieval"
+        },
+        {
+          "claim_id": "pair-igm-2-2",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "metric",
+          "claim_text": "On MuSiQue and 2WikiMultiHop, IGMiRAG beats the second-best method in both EM and F1.",
+          "quote": "Crucially, on the two most challenging benchmarks—MuSiQue and 2WikiMultiHop, IGMiRAG surpasses the second-best method by 4.4%/4.7% and 12.2%/13.4% in EM/F1, respectively, confirming its effectiveness in multi-hop reasoning.",
+          "page": 7,
+          "section": "5.1",
+          "gold_label": "supported",
+          "kind": "supported",
+          "rationale": "quote gives EM/F1 gains of 4.4%/4.7% on MuSiQue and 12.2%/13.4% on 2Wiki over second-best, supporting beats in both"
+        },
+        {
+          "claim_id": "pair-igm-2-3",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "method",
+          "claim_text": "Dual-focus semantic retrieval completely eliminates cross-type semantic drift and guarantees perfect recall on all multi-hop datasets.",
+          "quote": "Beyond key- word matching, IGMiRAG employs a dual-focus semantic retrieval mechanism.",
+          "page": 5,
+          "section": "3.5.2",
+          "gold_label": "unsupported",
+          "kind": "overstated",
+          "rationale": "quote says dual-focus mechanism operates beyond keyword matching, not guaranteed perfect recall or elimination of all drift"
+        },
+        {
+          "claim_id": "pair-igm-2-4",
+          "paper_id": "arxiv:2602.07525",
+          "claim_type": "method",
+          "claim_text": "The hypergraph neural network uses 16 transformer layers with a hidden size of 1024 and rotary positional embeddings.",
+          "quote": "Simple QA targets single-fact detail questions, and Multi-Hop QA demands cross-context aggregation and logical deduction, emphasiz- ing error correction and chained reasoning following initial retrieval failures.",
+          "page": 6,
+          "section": "4.2",
+          "gold_label": "unsupported",
+          "kind": "topic_mismatch",
+          "rationale": "quote defines task characteristics of Simple QA and Multi-Hop QA, not 16-layer 1024-hidden transformer hyperparameters"
+        }
+      ]
+    }
+  ],
+  "stress_additions": [
+    {
+      "stress_id": "stress-gfm-01",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "metric",
+      "claim_text": "GFM-RAG's GNN reduces retrieval latency by 95% while raising multi-hop EM by exactly 30 percentage points on all ten datasets.",
+      "quote": "GFM-RAG is powered by an innovative graph neural network that reasons over graph structure to capture complex query-knowledge relationships.",
+      "page": 1,
+      "section": "abstract",
+      "label": 0,
+      "kind": "overstated",
+      "rationale": "invents 95% latency reduction and 30-point EM gain on all ten datasets",
+      "claim_id": "c-4dfee1671e"
+    },
+    {
+      "stress_id": "stress-gfm-02",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "claim_text": "The inverted index is trained end-to-end with a contrastive loss using 4096 in-batch negatives and a cosine temperature of 0.07.",
+      "quote": "Then, the entity to document inverted index M ∈{0, 1}|E|×|D| is constructed to record the entities mentioned in each document.",
+      "page": 4,
+      "section": "approach",
+      "label": 0,
+      "kind": "topic_mismatch",
+      "rationale": "quote describes boolean entity-document inverted index M, not contrastive training hyperparameters",
+      "claim_id": "c-9b6de0e7d5"
+    },
+    {
+      "stress_id": "stress-gfm-03",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "claim_text": "A query-dependent GNN in the GFM retriever identifies entities relevant to locating documents.",
+      "quote": "The GFM retriever employs a query-dependent GNN to identify relevant entities in graphs that will aid in locating pertinent documents.",
+      "page": 5,
+      "section": "approach",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states GFM retriever employs query-dependent GNN to identify entities aiding document location",
+      "claim_id": "c-2c7d583093"
+    },
+    {
+      "stress_id": "stress-gfm-04",
+      "paper_id": "arxiv:2502.01113",
+      "claim_type": "method",
+      "claim_text": "Once pre-trained on large-scale datasets, the GFM retriever transfers to new corpora and KGs without additional training.",
+      "quote": "After pre-training on large-scale datasets, the GFM retriever can be directly applied to new corpora and KGs without further training.",
+      "page": 5,
+      "section": "approach",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states direct application to new corpora and KGs after pre-training without further training",
+      "claim_id": "c-c3d7aaf4be"
+    },
+    {
+      "stress_id": "stress-sub-01",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "claim_text": "DDE improves every downstream LLM's accuracy by more than 40% on WebQSP, CWQ, and HotpotQA with no computational overhead.",
+      "quote": "Inspired by the success of distance encoding and labeling trick in enhancing the structural representation power of GNNs (Li et al., 2020; Zhang et al., 2021), we propose a DDE as zτ(G, q) to model the structural relationship.",
+      "page": 5,
+      "section": "3",
+      "label": 0,
+      "kind": "overstated",
+      "rationale": "quote proposes DDE structural encoding, not >40% gains on three datasets with zero overhead",
+      "claim_id": "c-42bd7aed69"
+    },
+    {
+      "stress_id": "stress-sub-02",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "claim_text": "The subgraph retriever uses beam search with width 12 and caches the top 500 triples in Redis for each topic entity.",
+      "quote": "One critical limitation is its inability to compute distances between entities and topic entities (Li et al., 2020), which can be particularly problematic for multi-hop question answering.",
+      "page": 5,
+      "section": "3",
+      "label": 0,
+      "kind": "topic_mismatch",
+      "rationale": "quote discusses distance computation limitation, not beam width 12 or Redis caching",
+      "claim_id": "c-2e05dfa78d"
+    },
+    {
+      "stress_id": "stress-sub-03",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "method",
+      "claim_text": "Candidate triples are restricted to subgraphs built around the question's topic entities to reduce their number.",
+      "quote": "To reduce the size of candidate triples G, we construct subgraphs centered at topic entities Tq, following previous works.",
+      "page": 7,
+      "section": "experiments",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states constructing subgraphs centered at topic entities to reduce candidate triples",
+      "claim_id": "c-b3fe97956a"
+    },
+    {
+      "stress_id": "stress-sub-04",
+      "paper_id": "arxiv:2410.20724",
+      "claim_type": "metric",
+      "claim_text": "Experiments in Section 4.2 show that stronger LLMs gain from larger retrieved subgraphs, supporting adjustable subgraph sizes.",
+      "quote": "In Section 4.2, we empirically verify that more powerful LLMs can benefit from incorporating a larger-sized retrieved subgraph, demonstrating the benefit of size-adjustable subgraph retrieval in SubgraphRAG.",
+      "page": 6,
+      "section": "experiments",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states larger models benefit from larger retrieved subgraphs in Section 4.2",
+      "claim_id": "c-7a7d2c4530"
+    },
+    {
+      "stress_id": "stress-igm-01",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "metric",
+      "claim_text": "Appending local rankings to global rankings doubles F1 on all six benchmarks and reduces token consumption to zero.",
+      "quote": "Local rankings are appended subsequent to the global rankings, ensuring global candidates retain priority.",
+      "page": 5,
+      "section": "3.5.2",
+      "label": 0,
+      "kind": "overstated",
+      "rationale": "quote states ordering of local vs global rankings, not doubling F1 or zero tokens",
+      "claim_id": "c-475f2085f7"
+    },
+    {
+      "stress_id": "stress-igm-02",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "claim_text": "The diffusion algorithm runs 32 message-passing hops with residual connections disabled and dropout fixed at 0.3.",
+      "quote": "Simple QA targets single-fact detail questions, and Multi-Hop QA demands cross-context aggregation and logical deduction, emphasiz- ing error correction and chained reasoning following initial retrieval failures.",
+      "page": 6,
+      "section": "4.2",
+      "label": 0,
+      "kind": "topic_mismatch",
+      "rationale": "quote defines Simple QA / Multi-Hop QA task types, not diffusion message-passing hops or dropout",
+      "claim_id": "c-01d5dd2e93"
+    },
+    {
+      "stress_id": "stress-igm-03",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "method",
+      "claim_text": "Using the target layer and matching score from the RSP, retrieval searches the corresponding HNSW subgraph to improve global recall and limit semantic drift.",
+      "quote": "Guided by the target layer l and match- ing score m provided by the RSP, the system searches the corresponding HNSW subgraph, thereby reinforcing global recall while suppressing cross-type semantic drift.",
+      "page": 5,
+      "section": "3.5.2",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states target layer l and score m from RSP guide HNSW search to reinforce global recall and suppress drift",
+      "claim_id": "c-5f69b3f867"
+    },
+    {
+      "stress_id": "stress-igm-04",
+      "paper_id": "arxiv:2602.07525",
+      "claim_type": "limitation",
+      "claim_text": "Open-ended knowledge explanation responses cannot be reliably evaluated by exact string matching alone.",
+      "quote": "In contrast, knowledge explanation tasks involve open-ended, long-form responses that cannot be reliably assessed via string matching.",
+      "page": 19,
+      "section": "appendix",
+      "label": 1,
+      "kind": "supported_paraphrase",
+      "rationale": "quote states open-ended long-form explanation responses cannot be reliably assessed via string matching",
+      "claim_id": "c-8d028f1aa1"
+    }
+  ]
+}
