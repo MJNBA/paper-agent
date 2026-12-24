@@ -59,6 +59,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_survey.add_argument(
         "--no-llm", action="store_true", help="force rules-only extraction + mechanical review"
     )
+    p_serve = sub.add_parser(
+        "serve",
+        help="start FastAPI service (REST API + SSE + HTML demo page + /metrics)",
+    )
+    p_serve.add_argument("--host", default="0.0.0.0")
+    p_serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -72,6 +78,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"paper-agent {__version__}")
         for key, value in asdict(load_limits()).items():
             print(f"{key} = {value}")
+        return 0
+    if args.command == "serve":
+        import uvicorn
+
+        from .service.api import create_app
+
+        app = create_app()
+        uvicorn.run(app, host=args.host, port=args.port)
         return 0
     if args.command == "search":
         agent = SingleAgent()
