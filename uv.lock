@@ -1561,6 +1561,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
@@ -1577,7 +1578,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8.4,<9" }]
+dev = [
+    { name = "pytest", specifier = ">=8.4,<9" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
 
 [[package]]
 name = "pluggy"

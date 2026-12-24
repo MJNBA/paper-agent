@@ -1,0 +1,120 @@
+name: docker
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate docker-compose config (default profile, no Redis)
+        run: |
+          docker compose config -q
+          docker compose config --services | grep -qx "api"
+
+      - name: Validate monitoring profile config
+        run: docker compose --profile monitoring config -q
+
+      - name: Build Docker image
+        run: docker build -t paper-agent:ci .
+
+      - name: Verify container runs as non-root user
+        run: |
+          uid="$(docker run --rm --entrypoint id paper-agent:ci -u)"
+          echo "container uid=$uid"
+          test "$uid" -ne 0
+
+      - name: Start container without LLM key
+        run: |
+          docker run -d --name pa-ci \
+            -p 8000:8000 \
+            -e LLM_PROVIDER=none \
+            -e DEEPSEEK_API_KEY= \
+            -e PAPER_AGENT_SERVICE_WORKERS=1 \
+            paper-agent:ci
+
+      - name: Health, readiness, HTML page and metrics checks
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz > /dev/null; then
+              break
+            fi
+            if [ "$i" = "30" ]; then
+              echo "Container /healthz timed out"
+              docker logs pa-ci || true
+              exit 1
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/readyz
+          echo ""
+          curl -fsS http://127.0.0.1:8000/ | grep -q "Paper Agent"
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q "paper_agent_queue_depth"
+          code="$(curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/docs)"
+          test "$code" = "200"
+
+      - name: Container end-to-end mechanical survey smoke
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request
+
+          base = "http://127.0.0.1:8000"
+          payload = json.dumps({
+              "query": "graph retrieval augmented generation",
+              "top_k": 1,
+              "no_llm": True,
+          }).encode("utf-8")
+          req = urllib.request.Request(
+              base + "/api/v1/surveys", data=payload,
+              headers={"Content-Type": "application/json"}, method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              assert resp.status == 202, resp.status
+              task = json.loads(resp.read())
+          tid = task["task_id"]
+          print("submitted container task:", tid, flush=True)
+
+          deadline = time.time() + 240
+          last = None
+          while time.time() < deadline:
+              with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}", timeout=15) as r:
+                  last = json.loads(r.read())
+              print(f"status={last['status']} stage={last['stage']} attempts={last['attempts']}", flush=True)
+              if last["status"] in ("succeeded", "failed", "cancelled"):
+                  break
+              time.sleep(4)
+
+          if last is None or last["status"] != "succeeded":
+              raise SystemExit(f"container task did not succeed: {last}")
+
+          for name in ("review.md", "evidence.jsonl", "comparison.csv", "papers.bib"):
+              with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/artifacts/{name}", timeout=20) as r:
+                  data = r.read()
+              assert len(data) > 0, f"empty artifact {name}"
+              print(f"artifact {name}: {len(data)} bytes", flush=True)
+
+          with urllib.request.urlopen(f"{base}/api/v1/surveys/{tid}/events", timeout=20) as r:
+              sse_text = r.read().decode("utf-8")
+          assert "event: task_end" in sse_text, "SSE replay missing task_end"
+
+          with urllib.request.urlopen(f"{base}/metrics", timeout=15) as r:
+              metrics = r.read().decode("utf-8")
+          assert 'paper_agent_tasks_total{status="succeeded"}' in metrics
+          print("container end-to-end smoke PASSED", flush=True)
+          PY
+
+      - name: Dump container logs and clean up
+        if: always()
+        run: |
+          docker logs pa-ci || true
+          docker rm -f pa-ci || true

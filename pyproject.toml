@@ -18,8 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-# M0 runtime is stdlib-only. Milestone deps are added with their features:
-# M1 search/LLM, M2 PDF parsing, M3 LangGraph + extra sources. See docs/plans/.
+# Runtime dependencies for multi-agent pipeline, LLM runtime and FastAPI service.
 dependencies = [
     "fastapi>=0.115.0",
     "httpx>=0.29.0",
@@ -33,7 +32,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.4,<9"]
+dev = ["pytest>=8.4,<9", "pyyaml>=6.0"]
 
 [project.scripts]
 paper-agent = "paper_agent.cli:main"
