@@ -18,7 +18,7 @@
 | M2 | PDF 解析 + 混合证据链 + evidence.jsonl + trace | `feat/m2-pdf-evidence` | v0.2.0 | ✅ |
 | M3 | 多源检索 + 四角色拆分 + 对照实验 | `feat/m3-multiagent-compare` | v0.3.0 | ✅ |
 | M4 | ≥20 条 eval case + CI | `feat/m4-eval-trace` | v0.4.0 | ✅ |
-| M5 | 可复现 README + 失败复盘 + 交付 | `chore/m5-docs-resume` | v1.0.0 | 计划中 |
+| M5 | 可复现 README + 失败复盘 + 交付 | `chore/m5-docs-resume` | v1.0.0 | ✅ |
 
 ## 安装
 
@@ -28,7 +28,7 @@
 git clone https://github.com/MJNBA/paper-agent.git
 cd paper-agent
 uv sync                        # 创建虚拟环境并按 uv.lock 安装锁定版本
-uv run paper-agent --version   # 输出: paper-agent 0.4.0
+uv run paper-agent --version   # 输出: paper-agent 1.0.0
 uv run pytest                  # 运行测试
 ```
 
@@ -53,7 +53,7 @@ cp .env.example .env   # Windows: Copy-Item .env.example .env
 ## 最小示例
 
 ```bash
-paper-agent --version   # paper-agent 0.4.0
+paper-agent --version   # paper-agent 1.0.0
 paper-agent info        # 打印版本与全部运行上限/预算
 
 # M1：arXiv 检索（默认 5 篇，相关性排序、按 paper_id 去重，遵守官方 3 秒请求间隔）
@@ -110,7 +110,19 @@ paper-agent/
 - [docs/plans/](docs/plans/)：每个里程碑一份计划（先写计划再实现）
 - [docs/experiments/m3_compare.md](docs/experiments/m3_compare.md)：M3 单 agent vs 四角色对照实验（真实数据与诚实解读）
 - [docs/experiments/m4_model_compare.md](docs/experiments/m4_model_compare.md)：M4 模型优化复测（flash→v4-pro，含混淆变量声明）
+- [docs/failures.md](docs/failures.md)：失败复盘（≥3 真实案例 + 修复过程与提交）
+- [docs/resume.md](docs/resume.md)：简历表述与面试必答三问（真实指标）
+- [outputs/sample-run/](outputs/sample-run/)：唯一一份真实脱敏样例 run（无 PDF/密钥）
 - [CONTRIBUTING.md](CONTRIBUTING.md)：开发流程与插件安装
+
+## 已知限制
+
+- 仅 arXiv 公开 PDF；付费墙（401/402/403）一律拒绝，扫描件/损坏 PDF 诚实报 `parse_error`，不硬抽。
+- 第二源为 OpenAlex（非 Semantic Scholar）；引用扩展为 arXiv 摘要页启发式，深度≤2。
+- Synthesizer 为确定性合成（不接 LLM 写作），语义质量检查点在 Reviewer；LLM 叙事增强留待后续可选。
+- 抽取式结论的 citation_precision 是天花板指标（text 与 quote 逐字一致时平凡支持）；多角色的真实价值在全文证据覆盖、主动降级坏证据、结构化对比与多源融合，而非抬高已触顶的 precision。
+- 推理模型（deepseek-flash / v4-pro）仍消耗 reasoning token；空回复靠分批≤6 + max_tokens 8000 + 失败降级机械-only 兜底，而非换模型根除。
+- 无 LLM Key 时全链路降级纯规则/机械-only，trace 留痕，流水线不中断；语义判分需配 `DEEPSEEK_API_KEY`。
 
 ## 致谢与许可
 
