@@ -16,9 +16,10 @@ from pathlib import Path
 
 
 class TraceLogger:
-    def __init__(self, path: Path | None, run_id: str):
+    def __init__(self, path: Path | None, run_id: str, listener=None):
         self.path = Path(path) if path is not None else None
         self.run_id = run_id
+        self.listener = listener  # optional callable(record_dict); never breaks tracing
         self.events: list[dict] = []
         if self.path is not None:
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -34,6 +35,12 @@ class TraceLogger:
         if self.path is not None:
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        if self.listener is not None:
+            try:
+                self.listener(record)
+            except Exception:
+                # Observers must never break the research pipeline itself.
+                pass
         return record
 
     def log_tool(

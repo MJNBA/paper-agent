@@ -5,49 +5,100 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  # Offline deterministic gate for every PR and push to main (no API key required, zero LLM calls).
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
+          version: "0.8.19"
           enable-cache: true
 
       - name: Sync dependencies
         run: uv sync --frozen
 
-      - name: Cache PDFs
-        uses: actions/cache@v4
+      - name: Unit tests (offline)
+        run: uv run pytest
+
+      - name: Offline mechanical evaluation gate
+        env:
+          LLM_PROVIDER: none
+          DEEPSEEK_API_KEY: ""
+          OPENAI_API_KEY: ""
+        run: |
+          uv run python evals/run_eval.py --no-llm \
+            --report-out evals/reports/ci-mechanical.json \
+            --summary-out evals/reports/ci-mechanical-summary.md
+          uv run python -c "import json; r=json.load(open('evals/reports/ci-mechanical.json')); assert r['citation_mode']=='mechanical' and r['passed']==r['total'], r['citation_mode']"
+
+      - name: Upload mechanical eval report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: .cache/pdfs
-          key: pdfs-${{ hashFiles('evals/cases.jsonl', 'evals/fixtures/curated_labels.json') }}
-          restore-keys: pdfs-
+          name: eval-mechanical-report
+          path: evals/reports/
+          if-no-files-found: warn
 
-      - name: Unit tests
-        run: uv run pytest -q
+  # Real semantic evaluation runs ONLY on manual dispatch or weekly schedule,
+  # and explicitly skips (with a clear notice) when DEEPSEEK_API_KEY secret is not configured.
+  semantic:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - id: precheck
+        name: Check DEEPSEEK_API_KEY secret presence
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "::notice::DEEPSEEK_API_KEY secret is not configured; skipping real semantic evaluation. Offline mechanical gate already covers PRs."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Run evaluation suite
-        # Key-free by default: Reviewer runs mechanical fallback and pair cases verify
-        # semantic_checked=False contract (citation_mode=mechanical, TPR/FPR reported null).
-        # Extraction & end-to-end metrics still come from real extract_claims + run_survey,
-        # scored against offline curated_labels.json (independent of Reviewer).
-        # Set DEEPSEEK_API_KEY secret to run full semantic mode (requires semantic_checked=True).
+      - if: steps.precheck.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.precheck.outputs.configured == 'true'
+        name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          version: "0.8.19"
+          enable-cache: true
+
+      - if: steps.precheck.outputs.configured == 'true'
+        name: Sync dependencies
+        run: uv sync --frozen
+
+      - if: steps.precheck.outputs.configured == 'true'
+        name: Run real semantic evaluation
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           LLM_PROVIDER: deepseek
           PAPER_AGENT_MODEL: deepseek-v4-pro
-        run: uv run python evals/run_eval.py
+        run: |
+          uv run python evals/run_eval.py \
+            --report-out evals/reports/ci-semantic.json \
+            --summary-out evals/reports/ci-semantic-summary.md
 
-      - name: Upload eval report
-        if: always()
-        uses: actions/upload-artifact@v4
+      - if: always()
+        name: Upload semantic eval report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: eval-report
-          path: |
-            evals/reports/
-            evals/eval_summary.md
+          name: eval-semantic-report
+          path: evals/reports/
+          if-no-files-found: ignore

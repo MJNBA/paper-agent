@@ -27,7 +27,7 @@
 
 `EvidenceStore`（`store.py`）把 `claims` 和 `verdicts` 写入 SQLite（`.cache/evidence.sqlite` 或指定 `db_path`），并把最终活跃结论写入 `evidence.jsonl`。**当前 `get_claims()` 在 `src` 主链路中没有调用方**：默认图下游的 synthesizer 与 reviewer 直接读取 LangGraph 内存 state，而不是查询 SQLite。因此本项目把 SQLite 定位为**持久化审计落盘**，不宣称“向量数据库检索复用”或“长期知识记忆”。
 
-## 编排拓扑（v1.0.1 真实实现）
+## 编排拓扑（代码编排主图）
 
 ```mermaid
 flowchart TD
@@ -106,12 +106,51 @@ flowchart TD
 | 进入 Reader 的精读上限 | `max_deep_read` | 8 | `reader_node` 循环上限 |
 | 引用扩展深度上限 | `citation_expand_depth` | 2 | 仅 `CitationExpander` 独立工具使用，默认 survey 图未调用 |
 | Reviewer 后过滤轮数上限（旧名） | `max_reviewer_rewrites` | 2 | 兼容字段名；控制 `filter_rounds` 上限，非文本改写 |
-| M1 检索返回篇数 | `search_top_k` | 5 | 默认 `search` / `survey` 检索条数 |
+| M1 基础检索默认返回篇数 | `search_top_k` | 5 | 默认 `search` / `survey` 检索条数 |
 | 单篇补盲调用上限（旧名） | `llm_max_calls_per_paper` | 2 | 兼容字段；当前 `extract_claims` 对缺失类别合计只发 1 次补盲调用 |
 | Reviewer 批大小 | `reviewer_batch_size` | 6 | 每个 LLM 请求最多 6 条 claim |
 | Reviewer 批并发数 | `reviewer_concurrency` | 4 | 线程池并发请求，按批顺序确定性归并 verdicts |
 | 请求基础间隔 | `request_interval_s` | 3.0 | PDF / arXiv 下载间隔控制 |
 | 单次运行时间预算（秒） | `run_budget_s` | 900 | reader 每篇前检查；reviewer 调用前也检查 |
 | 单次运行 token 预算 | `run_budget_tokens` | 200000 | 基于累计 `tokens_used`（抽取 + Reviewer）检查；synthesizer 无 LLM |
+| 单次 LLM HTTP 超时（秒） | `llm_timeout_s` | 120.0 | `call_chat_completion` 每次显式传给 `OpenAI` 客户端（SDK `max_retries=0`） |
+| PDF 整条下载链总墙钟预算（秒） | `pdf_download_total_timeout_s` | 120.0 | 重定向前记 `monotonic` 起点，流式循环中超预算返回 `timeout`（`retryable=False`），防慢速滴流绕过 read 间隔超时 |
+| PDF 最大重定向跳数 | `max_redirects` | 5 | 逐跳手动跟随并复查白名单/DNS 公网 IP，超限返回 `http_error` |
+| PDF 缓存新鲜期 TTL（秒） | `pdf_cache_ttl_s` | 604800.0 | 过期后发 `If-None-Match` / `If-Modified-Since` 条件请求；显式 `ttl_s<=0` 强制刷新 |
 
-- 环境变量 `PAPER_AGENT_<字段大写>` 可覆盖数值上限，非数值或 ≤0 直接抛 `ValueError`。
+- 环境变量 `PAPER_AGENT_<字段大写>` 可覆盖 `Limits` 数值上限，非数值或 ≤0 直接抛 `ValueError`。
+- 允许为 `0` 或布尔值的服务/LLM 参数放在独立的 `ServiceOptions`（`load_service_options`）：`llm_max_retries=2`（额外重试次数，总尝试 ≤ `1 + llm_max_retries`）、`llm_cache_enabled=False`（**仅 `TaskRunner` 读取**，CLI/评测/消融永不自动开启）、`llm_cache_ttl_s=604800.0`、`service_workers=2`、`task_poll_interval_s=0.2`、`task_heartbeat_interval_s=5.0`、`task_stale_after_s=120.0`、`task_max_attempts=2`、`sse_keepalive_s=15.0`、`sse_poll_interval_s=0.1`。`TaskRunner` 启动时强校验 `task_stale_after_s > 2 * task_heartbeat_interval_s`，防正常 worker 被误判租约过期。
+
+## 服务层拓扑与持久化分工（`paper-agent serve`）
+
+CLI 的 `survey` 与服务的 `serve` 调用**同一个 `graph.run_survey`**，图内角色与产物契约完全不变；服务层只是在外面包了一层异步任务生命周期管理：
+
+```mermaid
+flowchart TD
+    HTTP[FastAPI 路由 api.py] -->|POST /api/v1/surveys| Q[(TaskQueue<br/>.cache/tasks.sqlite)]
+    HTTP -->|GET 状态 / SSE events_since / cancel| Q
+    Q -->|worker 循环 claim BEGIN IMMEDIATE| TR[TaskRunner<br/>service_workers 个守护线程]
+    TR -->|启动/停止+每 5s| HB[心跳线程<br/>queue.heartbeat]
+    TR -->|运行 run_survey| G[LangGraph 四角色流水线]
+    TR -->|TraceLogger listener 回调| Q
+    G --> EV[(EvidenceStore<br/>.cache/evidence.sqlite)]
+    G --> PDF[(".cache/pdfs/<br/>url_index.json + &lt;sha&gt;.pdf")]
+    G --> LC[(".cache/llm_cache.sqlite<br/>仅开启时存在/写入")]
+    G --> OUT[("outputs/paper-agent/&lt;task_id&gt;/<br/>8 个产物文件")]
+    TR -->|complete 校验 worker_id| Q
+```
+
+### 四类持久化存储的职责隔离（不要混为一谈）
+
+| 存储 | 默认路径 | 读写方与频率 | 为什么独立 |
+|:---|:---|:---|:---|
+| **任务队列库 `TaskQueue`**（`service/queue.py`） | `.cache/tasks.sqlite`（表 `tasks`、`task_events`） | HTTP 提交/轮询/取消、worker 领取/心跳/阶段/事件写入、`reap_stale` 租约回收；高频短事务，全部 WAL + `busy_timeout` | 承载任务状态机与 SSE 事件流，需要被外部 HTTP 路由**实时查询** |
+| **证据审计库 `EvidenceStore`**（`store.py`） | `.cache/evidence.sqlite` | 图内 Reader 与 Reviewer 写入 `claims` / `verdicts`；图内下游不读它 | 审计留痕与任务调度解耦，避免高频心跳/租约写与证据批量插入争抢同一文件写锁；与队列库各自设 `WAL` 与 `timeout=15.0` |
+| **PDF 文件与索引缓存**（`tools/download.py`） | `.cache/pdfs/` | 下载与 Reader 复用；URL→元数据（`sha256, fetched_at, etag, last_modified`）JSON 索引原子合并写 | 跨任务、跨进程重启共享大文件，按内容 sha 寻址；旧 sha 不自动删除防并发误引用 |
+| **LLM 结果缓存**（`LLMResultCache`） | `.cache/llm_cache.sqlite`（表 `llm_cache`） | 仅当 `llm_cache_enabled=True` 时由 `TaskRunner` 注入 Reviewer 与抽取补盲；带 `expires_at` TTL | 只缓存非空响应；实验路径（CLI/评测/消融）不接入，保证基线测量不被缓存掩盖 |
+
+### 服务层与图层的交接边界
+
+1. **合作式取消**：`TaskRunner` 把 `cancel_check=lambda: queue.is_cancel_requested(task_id) or self._stop_event.is_set()` 传入 `run_survey`。`reader_node` 在每篇论文开始前、`reviewer_node` 在每轮开始前调用该回调；一旦为真，置 `state["cancelled"]=True` 并走正常条件边直接进入 `finalize`，写出 8 个产物并记录 `run_end(status="cancelled")`，`SurveyResult.cancelled=True`。`TaskRunner` 看到 `res.cancelled` 后调用 `queue.complete(..., status="cancelled", ...)`；若该任务因超时重排已被新 `worker_id` 接管，旧 worker 的 `complete` 会被 SQL `WHERE worker_id=?` 拒绝（fencing），只记 warning 日志不抛错中断服务。
+2. **实时进度桥接**：`run_survey` 每次写 `trace.jsonl` 时调用 `TraceLogger` 的 `listener(event_dict)`；`TaskRunner` 的 listener 把工具调用/阶段事件精简后写入 `task_events`（同时用 `queue.set_stage` 更新粗粒度阶段名）。SSE 流不依赖内存队列广播，而是直接按自增 `id` 从 SQLite `task_events` 读取，因此浏览器断线后用 `Last-Event-ID` 重连或事后重放都能拿到完整历史（包括进程重启前的事件）。
+3. **共享熔断器作用域**：未显式传入 `circuit_breaker` 时，`TaskRunner` 为整个 runner 创建一个共享 `CircuitBreaker`（同一服务实例内所有 worker 线程与 Reader/Reviewer 共享）——一个下游账号欠费或连续超时事件触发熔断后，同实例其他并发任务也能立即停止打向故障 LLM 的请求。独立 CLI 单次 `run_survey` 未传 breaker 时为该次运行自建一个，由本次 Reader 与 Reviewer 共享。

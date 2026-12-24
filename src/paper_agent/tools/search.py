@@ -93,6 +93,7 @@ class ArxivSearcher:
         client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         monotonic: Callable[[], float] = time.monotonic,
+        host_limiter=None,
     ):
         self.limits = limits or load_limits()
         self._client = client or httpx.Client(
@@ -103,8 +104,16 @@ class ArxivSearcher:
         self._sleep = sleep
         self._monotonic = monotonic
         self._last_request: float | None = None
+        self._host_limiter = host_limiter
 
     def _wait_interval(self) -> None:
+        if self._host_limiter is not None:
+            from urllib.parse import urlparse
+
+            self._host_limiter.acquire(
+                urlparse(ARXIV_API_URL).hostname, self.limits.request_interval_s
+            )
+            return
         if self._last_request is None:
             return
         remaining = self.limits.request_interval_s - (self._monotonic() - self._last_request)

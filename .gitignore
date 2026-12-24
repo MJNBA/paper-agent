@@ -28,3 +28,5 @@ htmlcov/
 # local databases
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm

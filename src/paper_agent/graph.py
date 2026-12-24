@@ -27,7 +27,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Callable, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -66,6 +66,7 @@ class SurveyState(TypedDict, total=False):
     truncated: bool
     error: object
     steps: int
+    cancelled: bool
 
 
 @dataclass
@@ -89,6 +90,8 @@ class SurveyResult:
     extraction_tokens: int = 0
     review_tokens: int = 0
     source_errors: dict = field(default_factory=dict)
+    # P2 service addition (appended with default for positional compatibility):
+    cancelled: bool = False
 
 
 def _as_json_line(obj) -> str:
@@ -113,20 +116,39 @@ def run_survey(
     papers_override: list[Paper] | None = None,
     top_k: int | None = None,
     reader=None,
+    circuit_breaker=None,
+    llm_cache=None,
+    runtime_options=None,
+    host_limiter=None,
+    cancel_check: Callable[[], bool] | None = None,
+    trace_listener=None,
 ) -> SurveyResult:
     limits = limits or load_limits()
     llm_config = llm_config if llm_config is not None else load_llm_config()
+    if circuit_breaker is None and llm_config.enabled:
+        from .llm_runtime import CircuitBreaker
+
+        circuit_breaker = CircuitBreaker(
+            failure_threshold=limits.llm_circuit_failure_threshold,
+            cooldown_s=limits.llm_circuit_cooldown_s,
+        )
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
     out_dir = Path(out_root) / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
-    logger = TraceLogger(out_dir / "trace.jsonl", run_id=run_id)
-    searcher = searcher or MultiSourceSearcher(limits=limits)
+    logger = TraceLogger(out_dir / "trace.jsonl", run_id=run_id, listener=trace_listener)
+    searcher = searcher or MultiSourceSearcher(limits=limits, host_limiter=host_limiter)
     db_path = Path(db_path) if db_path else Path(".cache/evidence.sqlite")
     reader = reader if reader is not None else ReaderRole(
         downloader=downloader, llm_config=llm_config, limits=limits,
         llm_client=llm_client, db_path=db_path,
+        circuit_breaker=circuit_breaker, llm_cache=llm_cache,
+        runtime_options=runtime_options, host_limiter=host_limiter,
     )
-    reviewer = reviewer or Reviewer(llm_config=llm_config, llm_client=llm_client, limits=limits)
+    reviewer = reviewer or Reviewer(
+        llm_config=llm_config, llm_client=llm_client, limits=limits,
+        circuit_breaker=circuit_breaker, llm_cache=llm_cache,
+        runtime_options=runtime_options,
+    )
     store = EvidenceStore(db_path)
     start = monotonic()
     steps = [0]
@@ -182,11 +204,17 @@ def run_survey(
         ext_tokens = state.get("extraction_tokens", 0)
         rev_tokens = state.get("review_tokens", 0)
         truncated = state.get("truncated", False)
+        cancelled = state.get("cancelled", False)
         if budget_exceeded(ext_tokens + rev_tokens):
             truncated = True
             logger.log("budget_truncated", where="reader_start")
         for paper in state["papers"][: limits.max_deep_read]:
-            if truncated or budget_exceeded(ext_tokens + rev_tokens):
+            if not cancelled and cancel_check is not None and cancel_check():
+                cancelled = True
+                logger.log("run_cancelled", where="reader", paper_id=paper.paper_id,
+                           completed_papers=len(parsed_map))
+                break
+            if not cancelled and (truncated or budget_exceeded(ext_tokens + rev_tokens)):
                 truncated = True
                 logger.log("budget_truncated", where="reader", paper_id=paper.paper_id)
                 break
@@ -201,14 +229,18 @@ def run_survey(
             ext_tokens += u_tokens
             if outcome.llm_usage or u_tokens:
                 logger.log("llm_usage", stage="extract", paper_id=paper.paper_id,
-                           total_tokens=u_tokens, usage=outcome.llm_usage)
+                           total_tokens=u_tokens, cache_hits=(outcome.llm_usage or {}).get("cache_hits", 0) if isinstance(outcome.llm_usage, dict) else 0,
+                           usage=outcome.llm_usage)
         logger.log("role_end", role="reader", claims=len(claims), rejected=len(rejected), truncated=truncated)
         return {"claims": claims, "parsed_map": parsed_map, "paper_errors": paper_errors,
                 "rejected": rejected, "extraction_tokens": ext_tokens,
-                "tokens_used": ext_tokens + rev_tokens, "truncated": truncated}
+                "tokens_used": ext_tokens + rev_tokens, "truncated": truncated,
+                "cancelled": cancelled}
 
     def _review_notes(state: SurveyState) -> str:
         notes = ""
+        if state.get("cancelled"):
+            notes += "\n> 注：任务被主动取消（合作式取消在检查点生效），以下为取消时已完成的阶段性产物，不代表完整综述。\n"
         if state.get("truncated"):
             notes += "\n> 注：运行预算超限，扩展已截断（截断位置见 trace 的 budget_truncated 事件）。\n"
         if state.get("source_errors"):
@@ -248,6 +280,9 @@ def run_survey(
         logger.log("role_start", role="reviewer")
         ext_tokens = state.get("extraction_tokens", 0)
         rev_tokens = state.get("review_tokens", 0)
+        if state.get("cancelled") or (cancel_check is not None and cancel_check()):
+            logger.log("run_cancelled", where="reviewer", round=state.get("filter_rounds", 0))
+            return {"last_verdicts": [], "cancelled": True, "tokens_used": ext_tokens + rev_tokens}
         if budget_exceeded(ext_tokens + rev_tokens):
             logger.log("budget_truncated", where="reviewer", claims=len(state.get("claims", [])))
             return {"last_verdicts": [], "tokens_used": ext_tokens + rev_tokens, "truncated": True}
@@ -265,6 +300,7 @@ def run_survey(
                    len(result.verdicts), result.llm_error.type if result.llm_error else None, role="reviewer")
         if result.llm_usage or u_tokens:
             logger.log("llm_usage", stage="review", round=rnd, total_tokens=u_tokens,
+                       cache_hits=(result.llm_usage or {}).get("cache_hits", 0) if isinstance(result.llm_usage, dict) else 0,
                        semantic_checked=sem_n, usage=result.llm_usage)
         store.add_verdicts(result.verdicts)
         logger.log("role_end", role="reviewer", round=rnd,
@@ -274,6 +310,8 @@ def run_survey(
                 "review_tokens": rev_tokens, "tokens_used": tokens}
 
     def route(state: SurveyState) -> Literal["demote", "finalize"]:
+        if state.get("cancelled"):
+            return "finalize"
         flagged = [v for v in state.get("last_verdicts", []) if v.action != "pass"]
         if flagged and state.get("filter_rounds", 0) < limits.max_reviewer_rewrites:
             return "demote"
@@ -307,7 +345,9 @@ def run_survey(
             for r in state.get("rejected", []):
                 fh.write(_as_json_line(r) + "\n")
         latency = monotonic() - start
-        logger.log("run_end", status="error" if state.get("error") else "ok",
+        is_cancelled = bool(state.get("cancelled", False))
+        logger.log("run_end", status=("cancelled" if is_cancelled else ("error" if state.get("error") else "ok")),
+                   cancelled=is_cancelled,
                    claims=len(claims), demoted=len(demoted),
                    filter_rounds=state.get("filter_rounds", 0), rewrite_rounds=state.get("rewrite_rounds", 0),
                    steps=steps[0], tokens_used=state["tokens_used"],
@@ -317,7 +357,7 @@ def run_survey(
                    source_errors=state.get("source_errors", {}),
                    latency_s=round(latency, 2),
                    truncated=state.get("truncated", False))
-        return {"claims": claims, "demoted": demoted, **syn_fields}
+        return {"claims": claims, "demoted": demoted, "cancelled": is_cancelled, **syn_fields}
 
     builder = StateGraph(SurveyState)
     builder.add_node("planner", planner)
@@ -362,4 +402,5 @@ def run_survey(
         extraction_tokens=final.get("extraction_tokens", 0),
         review_tokens=final.get("review_tokens", 0),
         source_errors=final.get("source_errors", {}),
+        cancelled=bool(final.get("cancelled", False)),
     )

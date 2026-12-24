@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paper Agent · 可追溯多角色文献研读</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #ffffff; --panel-alt: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --brand: #2563eb; --brand-dark: #1d4ed8;
+      --green: #16a34a; --red: #dc2626; --amber: #d97706; --gray: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--panel-alt); color: var(--text); line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff;
+      padding: 28px 24px 24px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: 0.3px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .nav { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav a {
+      color: #e0e7ff; text-decoration: none; font-size: 13px; padding: 4px 11px;
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; background: rgba(255,255,255,0.06);
+    }
+    .nav a:hover { background: rgba(255,255,255,0.16); }
+    main { padding: 20px 16px 40px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    textarea, input[type="number"] {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px;
+      font-size: 14px; font-family: inherit; background: #fff;
+    }
+    textarea:focus, input:focus { outline: 2px solid rgba(37,99,235,0.2); border-color: var(--brand); }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .row > .grow { flex: 1; min-width: 260px; }
+    .row > .small { width: 110px; }
+    .checkline { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13px; color: #475569; font-weight: 400; }
+    .checkline input { margin-top: 4px; }
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-danger { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-ghost { background: #f1f5f9; color: #334155; }
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .b-queued { background: #f1f5f9; color: var(--gray); }
+    .b-running { background: #dbeafe; color: var(--brand); }
+    .b-succeeded { background: #dcfce7; color: var(--green); }
+    .b-failed { background: #fee2e2; color: var(--red); }
+    .b-cancelled { background: #fef3c7; color: var(--amber); }
+    .meta-grid { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: #475569; margin: 8px 0 14px; }
+    .meta-grid code { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+    .logbox {
+      background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px; border-radius: 8px; padding: 12px 14px; height: 230px; overflow-y: auto;
+    }
+    .logline { margin: 2px 0; white-space: pre-wrap; word-break: break-all; }
+    .logtime { color: #64748b; margin-right: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .links a {
+      font-size: 12.5px; color: var(--brand); text-decoration: none; border: 1px solid #bfdbfe;
+      background: #eff6ff; padding: 4px 10px; border-radius: 6px;
+    }
+    .links a:hover { background: #dbeafe; }
+    .md-preview {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px;
+      max-height: 420px; overflow-y: auto; font-size: 14px;
+    }
+    .md-preview h1, .md-preview h2, .md-preview h3, .md-preview h4 { margin: 12px 0 6px; line-height: 1.35; }
+    .md-preview h1 { font-size: 18px; } .md-preview h2 { font-size: 16px; } .md-preview h3 { font-size: 14.5px; }
+    .md-preview blockquote {
+      margin: 6px 0; padding: 6px 12px; border-left: 3px solid #93c5fd; background: #f8fafc; color: #334155;
+    }
+    .md-preview code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    .ev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; }
+    .ev-card { border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; background: #fff; font-size: 13px; }
+    .ev-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .ev-pid { font-family: ui-monospace, monospace; color: #334155; font-weight: 600; }
+    .ev-ctype { background: #ede9fe; color: #5b21b6; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
+    .ev-text { margin-bottom: 6px; color: #0f172a; }
+    .ev-quote { margin: 0; padding: 6px 9px; background: #f8fafc; border-left: 3px solid #34d399; color: #475569; font-size: 12.5px; }
+    .ev-loc { font-size: 11.5px; color: #64748b; margin-top: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f8fafc; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: #f8fafc; }
+    .err-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 10px; }
+    .hidden { display: none; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-left: auto; font-weight: 400; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 16px 26px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Paper Agent</h1>
+      <p>证据可追溯的多角色文献研读系统 · FastAPI 异步任务 + Q1 SQLite 队列 + SSE 实时进度</p>
+      <div class="nav">
+        <a href="/docs" target="_blank" rel="noopener">Swagger API 文档 (/docs)</a>
+        <a href="/metrics" target="_blank" rel="noopener">Prometheus 指标 (/metrics)</a>
+        <a href="/readyz" target="_blank" rel="noopener">就绪探针 (/readyz)</a>
+        <a href="https://github.com/MJNBA/paper-agent" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>提交文献研读任务</h2>
+      <div class="row">
+        <div class="grow">
+          <label for="query">研究主题（英文检索词召回最佳，1–500 字符）</label>
+          <textarea id="query" rows="2" maxlength="500">graph retrieval augmented generation</textarea>
+        </div>
+        <div class="small">
+          <label for="topk">top_k</label>
+          <input type="number" id="topk" min="1" max="20" value="2" />
+        </div>
+        <div>
+          <button class="btn btn-primary" id="submitBtn" type="button">提交任务</button>
+        </div>
+      </div>
+      <label class="checkline">
+        <input type="checkbox" id="noLlm" checked />
+        <span><strong>机械模式（no_llm，默认勾选）</strong>：规则抽取 + 引用机械定位核验，<strong>不消耗任何 LLM Token</strong>，适合零成本演示完整异步队列与产物链路。<br/>取消勾选：调用服务端 .env 配置的 DeepSeek API 做语义抽取与审阅，<strong>会产生真实 Token 计费</strong>（服务端受超时/有限重试/全局熔断器与可选结果缓存保护）。</span>
+      </label>
+      <div id="submitError" class="err-box hidden"></div>
+    </section>
+
+    <section class="card hidden" id="activeCard">
+      <h2>
+        <span>任务详情</span>
+        <span id="activeStatus" class="badge b-queued">queued</span>
+        <span class="sub" id="sseState"></span>
+      </h2>
+      <div class="meta-grid" id="activeMeta"></div>
+      <div style="margin-bottom: 10px;">
+        <button class="btn btn-danger" id="cancelBtn" type="button">请求合作式取消</button>
+        <span style="font-size: 12px; color: var(--muted); margin-left: 8px;">排队中立即取消；运行中在当前单篇/单轮完成后于检查点停止并保存部分产物</span>
+      </div>
+      <label>实时进度事件（SSE）</label>
+      <div class="logbox" id="logbox"></div>
+
+      <div id="resultArea" class="hidden" style="margin-top: 16px;">
+        <h2 style="margin-top: 8px;">结果摘要与可追溯产物</h2>
+        <div id="resultError" class="err-box hidden"></div>
+        <div class="stats" id="statsGrid"></div>
+        <div class="links" id="artifactLinks"></div>
+        <div id="reviewBox" class="hidden">
+          <label>综述正文（review.md 安全渲染）</label>
+          <div class="md-preview" id="mdPreview"></div>
+        </div>
+        <div id="evidenceBox" class="hidden" style="margin-top: 14px;">
+          <label>证据卡片（evidence.jsonl · 页码与原文短引用，最多展示前 60 条）</label>
+          <div class="ev-grid" id="evGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>最近任务 <span class="sub">每 4 秒自动刷新，点击任意行查看详情与产物</span></h2>
+      <table>
+        <thead>
+          <tr><th>任务 ID</th><th>主题</th><th>模式</th><th>状态</th><th>阶段</th><th>创建时间</th></tr>
+        </thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Q1 纯 SQLite 持久队列（WAL · 原子领取 · 心跳租约重排） · 不宣称公网部署 SLA · 证据定位不等于人工审阅
+  </footer>
+
+  <script>
+    "use strict";
+    let activeTaskId = null;
+    let es = null;
+    let currentTaskCache = {};
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // Render markdown AFTER escaping the entire input: cannot inject HTML/script tags.
+    function renderMarkdownSafe(md) {
+      const escaped = escapeHtml(md);
+      const lines = escaped.split(/\r?\n/);
+      let html = "", inList = false;
+      const inline = (t) => t
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      for (const line of lines) {
+        const t = line.trim();
+        const ulClose = () => { if (inList) { html += "</ul>"; inList = false; } };
+        let m;
+        if ((m = t.match(/^####\s+(.*)$/))) { ulClose(); html += "<h4>" + inline(m[1]) + "</h4>"; }
+        else if ((m = t.match(/^###\s+(.*)$/))) { ulClose(); html += "<h3>" + inline(m[1]) + "</h3>"; }
+        else if ((m = t.match(/^##\s+(.*)$/))) { ulClose(); html += "<h2>" + inline(m[1]) + "</h2>"; }
+        else if ((m = t.match(/^#\s+(.*)$/))) { ulClose(); html += "<h1>" + inline(m[1]) + "</h1>"; }
+        else if ((m = t.match(/^&gt;\s?(.*)$/))) { ulClose(); html += "<blockquote>" + inline(m[1]) + "</blockquote>"; }
+        else if ((m = t.match(/^[-*]\s+(.*)$/))) { if (!inList) { html += "<ul>"; inList = true; } html += "<li>" + inline(m[1]) + "</li>"; }
+        else if (t === "" || /^-{3,}$/.test(t)) { ulClose(); }
+        else { ulClose(); html += "<p>" + inline(line) + "</p>"; }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    function fmtTime(epochSec) {
+      if (!epochSec) return "-";
+      return new Date(epochSec * 1000).toLocaleTimeString();
+    }
+
+    function appendLog(text) {
+      const box = $("logbox");
+      const div = document.createElement("div");
+      div.className = "logline";
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "logtime";
+      timeSpan.textContent = new Date().toLocaleTimeString();
+      div.appendChild(timeSpan);
+      div.appendChild(document.createTextNode(text));
+      box.appendChild(div);
+      while (box.children.length > 600) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderMeta(t) {
+      $("activeStatus").textContent = t.status;
+      $("activeStatus").className = "badge b-" + t.status;
+      const meta = [
+        ["task_id", "<code>" + escapeHtml(t.task_id.slice(0, 12)) + "…</code>"],
+        ["stage", escapeHtml(t.stage || "-")],
+        ["attempts", String(t.attempts)],
+        ["requeue", String(t.requeue_count)],
+        ["模式", t.no_llm ? "机械模式 (0 LLM token)" : "LLM 语义模式"],
+      ];
+      $("activeMeta").innerHTML = meta.map(([k, v]) => "<span><strong>" + k + "</strong>：" + v + "</span>").join("");
+      const terminal = ["succeeded", "failed", "cancelled"].includes(t.status);
+      $("cancelBtn").disabled = terminal;
+      $("cancelBtn").style.opacity = terminal ? "0.5" : "1";
+    }
+
+    function handleStreamEvent(ev) {
+      const type = ev.type;
+      if (type === "task_queued") appendLog("已入队 Q1 SQLite 队列");
+      else if (type === "task_started") appendLog("Worker 领取任务（attempt=" + ev.attempt + "）");
+      else if (type === "stage") appendLog("进入阶段：" + (ev.label || ev.stage));
+      else if (type === "tool") {
+        const parts = ["工具 " + ev.tool];
+        if (ev.paper_id) parts.push(ev.paper_id);
+        if (ev.cached !== null && ev.cached !== undefined) parts.push(ev.cached ? "命中PDF缓存" : "未命中/下载");
+        if (ev.result_count !== null && ev.result_count !== undefined) parts.push("结果数=" + ev.result_count);
+        if (ev.duration_ms !== undefined && ev.duration_ms !== null) parts.push(Math.round(ev.duration_ms) + "ms");
+        if (ev.error_type) parts.push("错误=" + ev.error_type);
+        appendLog(parts.join(" · "));
+      } else if (type === "usage") {
+        appendLog("Token 消耗 [" + ev.stage + "]：真实 token=" + ev.total_tokens + (ev.cache_hits ? "，LLM缓存命中=" + ev.cache_hits : ""));
+      } else if (type === "progress") {
+        if (ev.event === "run_start") appendLog("流程启动 · LLM 启用=" + ev.llm_enabled + (ev.llm_model ? " · 模型=" + ev.llm_model : ""));
+        else if (ev.event === "run_cancelled") appendLog("收到取消并在检查点停止（位置：" + (ev.where || "") + "）");
+        else if (ev.event === "budget_truncated") appendLog("预算触发截断：" + (ev.where || ""));
+        else if (ev.event === "source_degraded") appendLog("部分检索源降级：" + JSON.stringify(ev.source_errors || {}));
+        else if (ev.event === "filter_demote") appendLog("Reviewer 过滤降级第 " + ev.round + " 轮：降级 " + ev.demoted + " 条");
+      } else if (type === "cancel_requested") {
+        appendLog("已登记取消请求（在下一篇/下一轮检查点生效）");
+      } else if (type === "task_requeued") {
+        appendLog("租约超时被重排：" + ev.reason);
+      }
+      refreshActiveMetaOnly();
+    }
+
+    async function refreshActiveMetaOnly() {
+      if (!activeTaskId) return;
+      try {
+        const r = await fetch("/api/v1/surveys/" + encodeURIComponent(activeTaskId));
+        if (!r.ok) return;
+        const t = await r.json();
+        currentTaskCache[t.task_id] = t;
+        renderMeta(t);
+      } catch (e) { /* transient network error ignored */ }
+    }
+
+    async function refreshActiveFull() {
+      if (!activeTaskId) return;
+      const r = await fetch("/api/v1/surveys/" + encodeURIComponent(activeTaskId));
+      if (!r.ok) return;
+      const t = await r.json();
+      currentTaskCache[t.task_id] = t;
+      renderMeta(t);
+      renderResult(t);
+      loadRecent();
+    }
+
+    function renderResult(t) {
+      const terminal = ["succeeded", "failed", "cancelled"].includes(t.status);
+      if (!terminal) return;
+      $("resultArea").classList.remove("hidden");
+      const errBox = $("resultError");
+      if (t.error) {
+        errBox.classList.remove("hidden");
+        errBox.textContent = "错误（" + (t.error_type || t.error.type) + "）：" + (t.error.message || "");
+      } else {
+        errBox.classList.add("hidden");
+      }
+      const res = t.result || {};
+      const stats = [
+        ["检索/深读论文数", res.papers ?? "-"],
+        ["活跃结论数", res.active_claims ?? "-"],
+        ["Reviewer 降级结论数", res.demoted ?? "-"],
+        ["LLM 语义核验通过数", (res.semantic_checked_claims ?? "-") + " / " + (res.verdicts ?? "-")],
+        ["真实 Token（抽取+审阅）", (res.tokens_used ?? 0) + "（" + (res.extraction_tokens ?? 0) + "+" + (res.review_tokens ?? 0) + "）"],
+        ["管线耗时", (res.latency_s ?? "-") + " s"],
+        ["LLM 启用 / 模型", (res.llm_enabled ? "是" : "否（机械模式）") + (res.llm_model ? " · " + res.llm_model : "")],
+        ["工具调用步数", res.steps ?? "-"],
+      ];
+      $("statsGrid").innerHTML = stats.map(([k, v]) =>
+        '<div class="stat"><div class="k">' + escapeHtml(k) + '</div><div class="v" style="font-size:16px">' + escapeHtml(v) + "</div></div>"
+      ).join("");
+
+      const urls = t.artifact_urls || {};
+      $("artifactLinks").innerHTML = Object.keys(urls).map((name) =>
+        '<a href="' + escapeHtml(urls[name]) + '" target="_blank" rel="noopener" download="' + escapeHtml(name) + '">下载 ' + escapeHtml(name) + "</a>"
+      ).join("");
+
+      if (urls["review.md"]) {
+        $("reviewBox").classList.remove("hidden");
+        fetch(urls["review.md"]).then((r) => r.text()).then((txt) => {
+          $("mdPreview").innerHTML = renderMarkdownSafe(txt);
+        }).catch(() => { $("mdPreview").textContent = "加载 review.md 失败"; });
+      } else {
+        $("reviewBox").classList.add("hidden");
+      }
+
+      if (urls["evidence.jsonl"]) {
+        $("evidenceBox").classList.remove("hidden");
+        fetch(urls["evidence.jsonl"]).then((r) => r.text()).then((txt) => {
+          const lines = txt.split(/\r?\n/).filter((x) => x.trim()).slice(0, 60);
+          if (!lines.length) {
+            $("evGrid").innerHTML = '<div style="color:#64748b;font-size:13px">本次运行无存活证据条目（可能全部被门禁/Reviewer 降级或未抽取到符合规则的句子）。</div>';
+            return;
+          }
+          $("evGrid").innerHTML = lines.map((line) => {
+            try {
+              const o = JSON.parse(line);
+              const ev = o.evidence || {};
+              return '<div class="ev-card">' +
+                '<div class="ev-top"><span class="ev-pid">' + escapeHtml(o.paper_id) + '</span><span class="ev-ctype">' + escapeHtml(o.claim_type) + "</span></div>" +
+                '<div class="ev-text">' + escapeHtml(o.text) + "</div>" +
+                '<blockquote class="ev-quote">“' + escapeHtml(ev.quote) + '”</blockquote>' +
+                '<div class="ev-loc">页码 p.' + escapeHtml(ev.page) + (ev.section ? " · 章节 " + escapeHtml(ev.section) : "") + "</div></div>";
+            } catch (e) { return ""; }
+          }).join("");
+        }).catch(() => { $("evGrid").textContent = "加载 evidence.jsonl 失败"; });
+      } else {
+        $("evidenceBox").classList.add("hidden");
+      }
+    }
+
+    function startEventStream(taskId) {
+      if (es) { es.close(); es = null; }
+      es = new EventSource("/api/v1/surveys/" + encodeURIComponent(taskId) + "/events");
+      $("sseState").textContent = "SSE 已连接";
+      const types = ["task_queued", "task_started", "stage", "tool", "usage", "progress", "cancel_requested", "task_requeued"];
+      types.forEach((type) => {
+        es.addEventListener(type, (e) => {
+          if (activeTaskId !== taskId) return;
+          try { handleStreamEvent(JSON.parse(e.data)); } catch (err) { /* ignore malformed */ }
+        });
+      });
+      es.addEventListener("task_end", (e) => {
+        if (activeTaskId !== taskId) return;
+        let d = {};
+        try { d = JSON.parse(e.data); } catch (err) {}
+        appendLog("任务终态：" + (d.status || "finished") + "（SSE 流正常结束）");
+        $("sseState").textContent = "SSE 已完成并关闭";
+        es.close();
+        es = null;
+        refreshActiveFull();
+      });
+      es.onerror = () => {
+        if (activeTaskId !== taskId) return;
+        // Browser EventSource auto-reconnects with Last-Event-ID header; do not close manually.
+        $("sseState").textContent = "SSE 重连中（自动携带 Last-Event-ID 断点续传）…";
+      };
+    }
+
+    async function openTask(taskId, forceReplayLog) {
+      activeTaskId = taskId;
+      if (es) { es.close(); es = null; }
+      $("activeCard").classList.remove("hidden");
+      $("resultArea").classList.add("hidden");
+      if (forceReplayLog !== false) $("logbox").innerHTML = "";
+      try {
+        const r = await fetch("/api/v1/surveys/" + encodeURIComponent(taskId));
+        if (!r.ok) return;
+        const t = await r.json();
+        currentTaskCache[t.task_id] = t;
+        renderMeta(t);
+        if (["succeeded", "failed", "cancelled"].includes(t.status)) {
+          $("sseState").textContent = "任务已终态（可直接查看产物）";
+          renderResult(t);
+        } else {
+          startEventStream(taskId);
+          // Load result if it completes just before SSE opens.
+        }
+      } catch (e) {
+        $("submitError").classList.remove("hidden");
+        $("submitError").textContent = "获取任务失败：" + e;
+      }
+    }
+
+    async function loadRecent() {
+      try {
+        const r = await fetch("/api/v1/surveys?limit=15");
+        if (!r.ok) return;
+        const data = await r.json();
+        const rows = data.tasks || [];
+        $("recentBody").innerHTML = rows.map((t) => {
+          currentTaskCache[t.task_id] = t;
+          const q = (t.query || "").length > 42 ? t.query.slice(0, 42) + "…" : t.query;
+          return '<tr class="clickable" data-tid="' + escapeHtml(t.task_id) + '">' +
+            "<td><code>" + escapeHtml(t.task_id.slice(0, 8)) + "</code></td>" +
+            "<td>" + escapeHtml(q) + "</td>" +
+            "<td>" + (t.no_llm ? "机械" : "LLM") + "</td>" +
+            '<td><span class="badge b-' + escapeHtml(t.status) + '">' + escapeHtml(t.status) + "</span></td>" +
+            "<td>" + escapeHtml(t.stage || "-") + "</td>" +
+            "<td>" + fmtTime(t.created_at) + "</td></tr>";
+        }).join("");
+      } catch (e) { /* ignore */ }
+    }
+
+    $("recentBody").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-tid]");
+      if (tr) {
+        openTask(tr.getAttribute("data-tid"), true);
+        window.scrollTo({ top: 260, behavior: "smooth" });
+      }
+    });
+
+    $("submitBtn").addEventListener("click", async () => {
+      $("submitError").classList.add("hidden");
+      const body = {
+        query: $("query").value,
+        top_k: Number($("topk").value || 2),
+        no_llm: $("noLlm").checked,
+      };
+      const btn = $("submitBtn");
+      btn.disabled = true;
+      try {
+        const r = await fetch("/api/v1/surveys", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+        }
+        $("logbox").innerHTML = "";
+        await openTask(data.task_id, true);
+        appendLog("任务已提交，HTTP 202，task_id=" + data.task_id);
+        loadRecent();
+      } catch (e) {
+        $("submitError").classList.remove("hidden");
+        $("submitError").textContent = "提交失败：" + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("cancelBtn").addEventListener("click", async () => {
+      if (!activeTaskId) return;
+      const r = await fetch("/api/v1/surveys/" + encodeURIComponent(activeTaskId) + "/cancel", { method: "POST" });
+      if (r.ok) {
+        const t = await r.json();
+        renderMeta(t);
+        if (t.status === "cancelled") {
+          if (es) { es.close(); es = null; }
+          $("sseState").textContent = "排队阶段已取消";
+          appendLog("任务在排队阶段被取消（未执行）");
+          renderResult(t);
+        }
+      }
+      loadRecent();
+    });
+
+    loadRecent();
+    setInterval(loadRecent, 4000);
+  </script>
+</body>
+</html>

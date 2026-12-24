@@ -43,6 +43,13 @@ class Limits:
         "openreview.net",
         "aclanthology.org",
     )
+    # --- P2 additions (all strictly > 0 so load_limits validates them uniformly) ---
+    llm_timeout_s: float = 120.0
+    llm_circuit_failure_threshold: int = 5
+    llm_circuit_cooldown_s: float = 60.0
+    max_redirects: int = 5
+    pdf_cache_ttl_s: float = 604800.0
+    pdf_download_total_timeout_s: float = 120.0
 
 
 def load_limits(env: Mapping[str, str] | None = None) -> Limits:
@@ -134,3 +141,74 @@ def load_llm_config(env: Mapping[str, str] | None = None) -> LLMConfig:
             disable_reason="missing model name (set PAPER_AGENT_MODEL)",
         )
     return LLMConfig(provider=provider, model=model, base_url=base, api_key=key, enabled=True)
+
+
+def _parse_bool(raw: str) -> bool:
+    s = str(raw).strip().lower()
+    if s in ("1", "true", "yes", "on"):
+        return True
+    if s in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"expected boolean (true/false/1/0), got {raw!r}")
+
+
+@dataclass(frozen=True)
+class ServiceOptions:
+    """P2 resilience/service knobs that may be 0 or boolean (not for load_limits).
+
+    ``llm_cache_enabled`` is read ONLY by the service layer; CLI, evals and
+    ablations never implicitly turn on the LLM result cache from ambient env.
+    """
+
+    llm_max_retries: int = 2
+    llm_cache_enabled: bool = False
+    llm_cache_ttl_s: float = 604800.0
+    service_workers: int = 2
+    task_poll_interval_s: float = 0.2
+    task_heartbeat_interval_s: float = 5.0
+    task_stale_after_s: float = 120.0
+    task_max_attempts: int = 2
+    sse_keepalive_s: float = 15.0
+    sse_poll_interval_s: float = 0.1
+
+
+def load_service_options(env: Mapping[str, str] | None = None) -> ServiceOptions:
+    source = os.environ if env is None else env
+    overrides: dict[str, object] = {}
+    bool_fields = {"llm_cache_enabled"}
+    zero_ok_int = {"llm_max_retries"}
+    pos_floats = {"llm_cache_ttl_s", "task_heartbeat_interval_s", "task_stale_after_s",
+                  "sse_keepalive_s", "sse_poll_interval_s"}
+    nonneg_floats = {"task_poll_interval_s"}
+    for f in fields(ServiceOptions):
+        key = f"PAPER_AGENT_{f.name.upper()}"
+        if key not in source or source[key] == "":
+            continue
+        raw = source[key]
+        if f.name in bool_fields:
+            try:
+                overrides[f.name] = _parse_bool(raw)
+            except ValueError as exc:
+                raise ValueError(f"{key}={raw!r}: {exc}") from exc
+        elif isinstance(f.default, bool):
+            continue
+        elif isinstance(f.default, int):
+            try:
+                value = int(raw)
+            except ValueError as exc:
+                raise ValueError(f"{key}={raw!r} is not a valid integer") from exc
+            min_v = 0 if f.name in zero_ok_int else 1
+            if value < min_v:
+                raise ValueError(f"{key} must be >= {min_v}, got {value}")
+            overrides[f.name] = value
+        else:
+            try:
+                fval = float(raw)
+            except ValueError as exc:
+                raise ValueError(f"{key}={raw!r} is not a valid number") from exc
+            if f.name in pos_floats and fval <= 0:
+                raise ValueError(f"{key} must be > 0, got {fval}")
+            if f.name in nonneg_floats and fval < 0:
+                raise ValueError(f"{key} must be >= 0, got {fval}")
+            overrides[f.name] = fval
+    return ServiceOptions(**overrides)

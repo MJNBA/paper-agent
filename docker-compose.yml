@@ -1,0 +1,45 @@
+name: paper-agent
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: paper-agent:local
+    ports:
+      - "8000:8000"
+    # Use ${VAR:-} interpolation instead of mandatory env_file so `docker compose config`
+    # and startup work cleanly on fresh clones without a local .env file.
+    # When .env exists locally, Compose loads it for interpolation automatically.
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      PAPER_AGENT_MODEL: ${PAPER_AGENT_MODEL:-}
+      PAPER_AGENT_LLM_CACHE_ENABLED: ${PAPER_AGENT_LLM_CACHE_ENABLED:-true}
+      PAPER_AGENT_SERVICE_WORKERS: ${PAPER_AGENT_SERVICE_WORKERS:-2}
+    volumes:
+      - paper-cache:/app/.cache
+      - paper-outputs:/app/outputs
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.13.6
+    profiles: ["monitoring"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    depends_on:
+      - api
+
+volumes:
+  paper-cache:
+  paper-outputs:
+  prom-data:
